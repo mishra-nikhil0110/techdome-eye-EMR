@@ -2,14 +2,11 @@
 
 import { formatPaise } from '@eye-emr/shared';
 import type { Estimate, ServiceItem } from '@eye-emr/shared';
-import { useState } from 'react';
 import { EyeTag } from '@/components/eye-tag';
-import { TypeAhead } from '@/components/type-ahead';
 import { ConsoleCard } from '@/features/doctor/console-card';
-import { PickedItemForm } from '@/features/doctor/picked-item-form';
-import { describeService, searchExtraServices } from '@/features/masters/master-api';
+import { ServiceAdder } from '@/features/masters/service-adder';
 import type { BookedItem, BookingForm, ChangeBooking } from './booking-form';
-import { formatPercent, PercentField } from './percent-field';
+import { formatPercent, PercentField } from '@/components/percent-field';
 
 interface EstimateCardProps {
   readonly packageItem: ServiceItem;
@@ -67,9 +64,9 @@ export function EstimateCard({ packageItem, form, estimate, onChange }: Estimate
         </tfoot>
       </table>
       <ServiceAdder
-        services={form.services}
-        onAdd={(item) => {
-          onChange({ services: [...form.services, item] });
+        addedIds={form.services.map(({ service }) => service.id)}
+        onAdd={(service, eye) => {
+          onChange({ services: [...form.services, { service, eye, discountBps: 0 }] });
         }}
       />
     </ConsoleCard>
@@ -134,43 +131,5 @@ function EstimateRow({ item, line, onDiscount, onRemove }: EstimateRowProps) {
         )}
       </td>
     </tr>
-  );
-}
-
-interface ServiceAdderProps {
-  readonly services: readonly BookedItem[];
-  readonly onAdd: (item: BookedItem) => void;
-}
-
-function ServiceAdder({ services, onAdd }: ServiceAdderProps) {
-  const [picked, setPicked] = useState<ServiceItem>();
-  const isAdded = services.some(({ service }) => service.id === picked?.id);
-  const close = () => {
-    setPicked(undefined);
-  };
-  return (
-    <div className="space-y-3">
-      <TypeAhead
-        label="Add another service"
-        searchKey="extra-services"
-        search={searchExtraServices}
-        describe={describeService}
-        onPick={setPicked}
-      />
-      {picked && isAdded && <p className="text-allergy">{picked.name} is already added.</p>}
-      {picked && !isAdded && (
-        <PickedItemForm
-          key={picked.id}
-          item={picked}
-          action="Add service"
-          isSaving={false}
-          onCancel={close}
-          onSubmit={(eye) => {
-            onAdd({ service: picked, eye: eye ?? null, discountBps: 0 });
-            close();
-          }}
-        />
-      )}
-    </div>
   );
 }

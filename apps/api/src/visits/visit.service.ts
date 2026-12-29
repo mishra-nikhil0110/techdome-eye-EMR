@@ -39,6 +39,10 @@ export class VisitService {
     return requireVisit(await this.visits.findById(id));
   }
 
+  listByPatient(patientId: string): Promise<Visit[]> {
+    return this.visits.listByPatient(patientId);
+  }
+
   private async start(
     input: CreateVisitInput,
     visitDate: string,

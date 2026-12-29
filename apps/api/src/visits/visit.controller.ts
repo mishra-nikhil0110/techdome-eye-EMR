@@ -6,6 +6,7 @@ import type {
   Overview,
   Queue,
   SessionUser,
+  Visit,
 } from '@eye-emr/shared';
 import { z } from 'zod';
 import { CurrentUser, Roles } from '../auth/access.decorators';
@@ -30,6 +31,12 @@ export class VisitController {
     @CurrentUser() user: SessionUser,
   ): Promise<CreateVisitResult> {
     return this.visitService.create(input, user.id);
+  }
+
+  @Roles('BILLING')
+  @Get('patients/:id/visits')
+  listByPatient(@Param('id', new ZodValidationPipe(z.uuid())) id: string): Promise<Visit[]> {
+    return this.visitService.listByPatient(id);
   }
 
   @Roles(...ROLES)

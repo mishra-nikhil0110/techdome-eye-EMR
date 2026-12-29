@@ -20,7 +20,7 @@ export function FrontOfficeConsole() {
     <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(20rem,1fr)] items-start gap-8">
       <section className="space-y-7">
         <h1 className="text-2xl font-semibold">Front office</h1>
-        <PatientFinder onChoose={choose} />
+        <PatientFinder emptyText="No patient found. Register them below." onChoose={choose} />
         <div className="border-t border-line pt-6">
           <h2 className="mb-4 text-lg font-semibold">Register a new patient</h2>
           <RegistrationForm key={formNumber} onReady={choose} />

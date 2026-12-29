@@ -48,6 +48,9 @@ export async function startCounselling(app: TestApp, firstName: string): Promise
     .put(`${url}/surgery-advice`)
     .send({ packageServiceId: mics?.id, eye: 'LE', priority: 'ROUTINE' })
     .expect(204);
+  const search = await doctor.get('/api/masters/services').query({ q: 'oct' });
+  const [oct] = namedItemSchema.array().parse(search.body);
+  await doctor.post(`${url}/orders`).send({ serviceId: oct?.id, eye: 'BE' }).expect(204);
   await doctor.post(`${url}/sign`).expect(204);
   return visit;
 }

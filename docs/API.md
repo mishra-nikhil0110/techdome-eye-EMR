@@ -102,6 +102,21 @@ Counselor, added in step 6:
 | `POST /visits/:id/booking/postpone` | Counselor | Postpone and free the slot                               |
 | `POST /visits/:id/booking/cancel`   | Counselor | Cancel the surgery                                       |
 
+Billing, added in step 7:
+
+| Method and path                  | Roles                 | Purpose                                            |
+| -------------------------------- | --------------------- | -------------------------------------------------- |
+| `POST /receipts`                 | Billing, front office | Take an advance, numbered `AR/26-27/0001`          |
+| `GET /patients/:id/visits`       | Billing               | The patient's last 10 visits                       |
+| `GET /visits/:id/billing`        | Billing               | Patient, receipts, bills and what is still to bill |
+| `POST /bills`                    | Billing               | Start a draft bill for a visit                     |
+| `GET /bills/:id`                 | Billing               | One bill with lines, payments and totals           |
+| `PUT /bills/:id`                 | Billing               | Replace a draft's lines, payments and settings     |
+| `DELETE /bills/:id`              | Billing               | Discard a draft and release what it pulled         |
+| `POST /bills/:id/investigations` | Billing               | Pull the doctor's unbilled orders                  |
+| `POST /bills/:id/package`        | Billing               | Pull the confirmed surgery package                 |
+| `POST /bills/:id/save`           | Billing               | Number and lock the bill                           |
+
 ### `GET /health`
 
 Returns `{ "status": "ok", "time": "2026-12-29T11:55:00.578Z" }`. It does not check the database.
@@ -202,6 +217,14 @@ All return 204. Each body has the booking's `version`, 0 if there is none yet. A
 
 The estimate uses the same shared pricing function on screen and on the server.
 
+### Bills
+
+- **Amounts** are in paise and discounts in hundredths of a percent. The server prices every line from the rate list and ignores prices from the client.
+- **Update:** `{ "bedCategory", "autoAdjustAdvance", "lines": [{ "serviceId", "eye"?, "quantity", "discountBps" }], "payments": [{ "payMode", "amountPaise", "reference"? }], "version" }`. Changing the bed category reprices the draft.
+- **Pull:** returns `{ "bill", "addedCount" }`. `addedCount` is 0 when everything is already on a bill. An order or package can be on one bill only.
+- **Save:** optional body `{ "version" }`. Refused with 422 if the bill is empty, a discount needs approval, or payments do not equal the payable amount. The number `OP/26-27/0001` is taken in the same transaction, so a refused save leaves no gap.
+- **After saving**, any change gets 409. The visit moves to done when no order or package is left to bill.
+
 ## What each step added
 
 - **0, plan:** `PLAN.md` with the stack, ERD, integrity rules, endpoints and cuts.
@@ -214,10 +237,11 @@ The estimate uses the same shared pricing function on screen and on the server.
 - **4, optometrist:** complaints, history and allergies, vision, glass Rx and eye pressure with auto-save, hand-over to the doctor, and the master-data cache.
 - **5, doctor:** diagnosis, medicines with the allergy block, investigations, surgery advice, review date, sign and lock, and a printable prescription.
 - **6, counselor:** dashboard, surgery booking with live estimate and discount limit, protected OT slots, follow-ups, postpone and cancel.
+- **7, billing:** advance receipts, draft and saved bills with gapless numbers, investigations and package pull, advance adjustment and split payments.
 
 ## Not done yet
 
 - "Add as new" in the complaint search comes with the admin console in step 8.
 - The overview shows the journey only. Cards for each stage come with their consoles.
-- Clicking a patient in the queue opens the overview, except for the optometrist, doctor and counselor, until the other consoles exist.
+- Clicking a patient in the queue opens the overview, except for the optometrist, doctor, counselor and billing, until the other consoles exist.
 - Nothing is deployed yet.

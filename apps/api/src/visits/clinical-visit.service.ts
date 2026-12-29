@@ -86,7 +86,7 @@ export class ClinicalVisitService {
     );
   }
 
-  private withLock<T>(visitId: string, work: (visit: LockedVisit) => Promise<T>): Promise<T> {
+  withLock<T>(visitId: string, work: (visit: LockedVisit) => Promise<T>): Promise<T> {
     return this.unitOfWork.run(async () => {
       const visit = await this.visits.lock(visitId);
       if (!visit) {

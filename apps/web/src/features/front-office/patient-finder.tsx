@@ -11,7 +11,12 @@ import { searchPatients } from './front-office-api';
 
 const MIN_QUERY_LENGTH = 2;
 
-export function PatientFinder({ onChoose }: Readonly<{ onChoose: (patient: Patient) => void }>) {
+interface PatientFinderProps {
+  readonly emptyText: string;
+  readonly onChoose: (patient: Patient) => void;
+}
+
+export function PatientFinder({ emptyText, onChoose }: PatientFinderProps) {
   const [text, setText] = useState('');
   const query = useDebouncedValue(text.trim(), TYPE_AHEAD_DELAY_MS);
   const search = useQuery({
@@ -32,9 +37,7 @@ export function PatientFinder({ onChoose }: Readonly<{ onChoose: (patient: Patie
         }}
       />
       <ErrorNotice error={search.error} />
-      {search.data?.length === 0 && (
-        <p className="text-muted">No patient found. Register them below.</p>
-      )}
+      {search.data?.length === 0 && <p className="text-muted">{emptyText}</p>}
       {search.data && search.data.length > 0 && (
         <ul className="divide-y divide-line rounded-md border border-line bg-surface">
           {search.data.map((patient) => (

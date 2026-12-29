@@ -51,6 +51,7 @@ const VISIT_CONSOLES: Readonly<Partial<Record<Role, string>>> = {
   OPTOMETRIST: '/optometrist',
   DOCTOR: '/doctor',
   COUNSELOR: '/counselor',
+  BILLING: '/billing',
 };
 
 export const visitPathFor = (role: Role | undefined, visitId: string): string =>

@@ -32,6 +32,7 @@ export interface VisitCreation {
 export interface LockedVisit {
   readonly id: string;
   readonly patientId: string;
+  readonly doctorId: string;
   readonly visitDate: string;
   readonly stage: QueueStage;
   readonly signedAt: Date | null;
@@ -54,6 +55,7 @@ export interface VisitRepository {
   setStage(change: StageChange): Promise<void>;
   createIfAbsent(visit: NewVisit): Promise<string | undefined>;
   findByPatientAndDate(patientId: string, visitDate: string): Promise<Visit | undefined>;
+  listByPatient(patientId: string): Promise<Visit[]>;
   findById(id: string): Promise<Visit | undefined>;
   findCreation(id: string): Promise<VisitCreation | undefined>;
   recordStage(change: StageChange): Promise<void>;

@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Overview, QueueEntry, Visit } from '@eye-emr/shared';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { DatabaseContext } from '../database/database-context';
 import { patients, users, visits, visitStageEvents } from '../database/schema';
@@ -13,6 +13,8 @@ import type {
   VisitOutcome,
   VisitRepository,
 } from './visit.repository';
+
+const RECENT_VISITS = 10;
 
 @Injectable()
 export class DrizzleVisitRepository implements VisitRepository {
@@ -32,6 +34,7 @@ export class DrizzleVisitRepository implements VisitRepository {
       .select({
         id: visits.id,
         patientId: visits.patientId,
+        doctorId: visits.doctorId,
         visitDate: visits.visitDate,
         stage: visits.stage,
         signedAt: visits.signedAt,
@@ -153,8 +156,17 @@ export class DrizzleVisitRepository implements VisitRepository {
     return rows.map((row) => ({ ...row, stageEnteredAt: row.stageEnteredAt.toISOString() }));
   }
 
+  listByPatient(patientId: string): Promise<Visit[]> {
+    return this.findMany(eq(visits.patientId, patientId));
+  }
+
   private async findOne(condition: SQL | undefined): Promise<Visit | undefined> {
-    const [row] = await this.database.executor
+    const [visit] = await this.findMany(condition);
+    return visit;
+  }
+
+  private async findMany(condition: SQL | undefined): Promise<Visit[]> {
+    const rows = await this.database.executor
       .select({
         id: visits.id,
         patientId: visits.patientId,
@@ -165,8 +177,10 @@ export class DrizzleVisitRepository implements VisitRepository {
       })
       .from(visits)
       .innerJoin(users, eq(users.id, visits.doctorId))
-      .where(condition);
-    return row && { ...row, signedAt: row.signedAt?.toISOString() ?? null };
+      .where(condition)
+      .orderBy(desc(visits.visitDate))
+      .limit(RECENT_VISITS);
+    return rows.map((row) => ({ ...row, signedAt: row.signedAt?.toISOString() ?? null }));
   }
 }
 
