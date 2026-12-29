@@ -14,7 +14,7 @@ import { AppError } from '../common/errors/app-error';
 import { MASTER_CACHE } from './master-cache';
 import type { CachedRead, MasterCache } from './master-cache';
 import { MASTER_REPOSITORY } from './master.repository';
-import type { MasterRepository } from './master.repository';
+import type { MasterRepository, ServiceRecord } from './master.repository';
 
 const RESULT_LIMIT = 20;
 
@@ -64,7 +64,9 @@ export class MasterService {
   async searchServices(search: ServiceSearch): Promise<CachedRead<readonly ServiceItem[]>> {
     const { q, category } = search;
     const { value, status } = await this.readServices();
-    const inCategory = value.filter((item) => !category || item.category === category);
+    const inCategory = value.filter(
+      (item) => item.isActive && (!category || item.category === category),
+    );
     const items = rankByText(startingItems(inCategory, q), q, (item) => [
       item.name,
       item.code,
@@ -86,12 +88,18 @@ export class MasterService {
 
   async requireService(
     id: string,
-    category: ServiceItem['category'],
+    categories: readonly ServiceItem['category'][],
     eye: Eye | undefined,
   ): Promise<ServiceItem> {
     const { value } = await this.readServices();
-    const items = value.filter((item) => item.category === category);
+    const items = value.filter((item) => item.isActive && categories.includes(item.category));
     return withValidEye(requireItem(items, id, 'serviceId'), eye);
+  }
+
+  async getServices(ids: readonly string[]): Promise<ReadonlyMap<string, ServiceItem>> {
+    const { value } = await this.readServices();
+    const services = value.filter((item) => ids.includes(item.id));
+    return new Map(services.map((item) => [item.id, item]));
   }
 
   async requireComplaint(id: string): Promise<ClinicalItem> {
@@ -116,7 +124,7 @@ export class MasterService {
     return this.cache.read('medicines', () => this.masters.listMedicines());
   }
 
-  private readServices(): Promise<CachedRead<ServiceItem[]>> {
+  private readServices(): Promise<CachedRead<ServiceRecord[]>> {
     return this.cache.read('services', () => this.masters.listServices());
   }
 

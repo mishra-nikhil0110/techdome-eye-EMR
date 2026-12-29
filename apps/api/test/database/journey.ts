@@ -1,6 +1,7 @@
 import {
   createVisitResultSchema,
   doctorListSchema,
+  namedItemSchema,
   registrationResultSchema,
 } from '@eye-emr/shared';
 import type { TestApp } from './test-app';
@@ -33,4 +34,20 @@ export async function startVisit(app: TestApp, firstName = 'Ajay'): Promise<Star
     patientId: result.patient.id,
     visitId: createVisitResultSchema.parse(visit.body).visit.id,
   };
+}
+
+export async function startCounselling(app: TestApp, firstName: string): Promise<StartedVisit> {
+  const visit = await startVisit(app, firstName);
+  const optometrist = await app.signIn('optometrist');
+  const doctor = await app.signIn('arjun');
+  const url = `/api/visits/${visit.visitId}`;
+  await optometrist.post(`${url}/send-to-doctor`).expect(204);
+  const response = await doctor.get('/api/masters/services').query({ q: 'mics' });
+  const [mics] = namedItemSchema.array().parse(response.body);
+  await doctor
+    .put(`${url}/surgery-advice`)
+    .send({ packageServiceId: mics?.id, eye: 'LE', priority: 'ROUTINE' })
+    .expect(204);
+  await doctor.post(`${url}/sign`).expect(204);
+  return visit;
 }

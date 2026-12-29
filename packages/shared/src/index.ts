@@ -1,6 +1,7 @@
 export * from './api-error';
 export * from './auth';
 export * from './consultation';
+export * from './counselling';
 export * from './domain';
 export * from './enums';
 export * from './front-office';

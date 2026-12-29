@@ -49,3 +49,12 @@ export const searchServices =
     requestJson(withQuery('/masters/services', { q, category }), serviceItemSchema.array(), {
       signal,
     });
+
+export const searchExtraServices: MasterSearcher<ServiceItem> = async (q, signal) => {
+  const services = await requestJson(
+    withQuery('/masters/services', { q }),
+    serviceItemSchema.array(),
+    { signal },
+  );
+  return services.filter((service) => service.category !== 'PACKAGE');
+};

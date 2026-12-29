@@ -5,6 +5,7 @@ import { CommonModule } from './common/common.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { ConsultationModule } from './consultation/consultation.module';
+import { CounsellingModule } from './counselling/counselling.module';
 import { HealthModule } from './health/health.module';
 import { MastersModule } from './masters/masters.module';
 import { OptometryModule } from './optometry/optometry.module';
@@ -26,6 +27,7 @@ import { VisitsModule } from './visits/visits.module';
     MastersModule,
     OptometryModule,
     ConsultationModule,
+    CounsellingModule,
   ],
 })
 export class AppModule {}

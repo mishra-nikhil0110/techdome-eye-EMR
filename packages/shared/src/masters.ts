@@ -28,6 +28,7 @@ export const serviceItemSchema = clinicalItemSchema.extend({
   code: z.string(),
   department: z.string(),
   category: z.enum(SERVICE_CATEGORIES),
+  maxDiscountBps: z.number(),
   ratesPaise: z.record(z.enum(BED_CATEGORIES), z.number()),
 });
 

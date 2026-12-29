@@ -75,7 +75,7 @@ Standalone tables: `SERIES_COUNTER` (series, financial year), `HOLIDAY`, `OT_SLO
 - **Patient record:** `POST|DELETE /api/patients/:id/history`, `POST|DELETE /api/patients/:id/allergies`
 - **Optometrist:** `GET /api/visits/:id/workup`, `POST|DELETE /api/visits/:id/complaints`, `PUT /api/visits/:id/vision`, `PUT /api/visits/:id/glass-rx`, `POST|PUT|DELETE /api/visits/:id/iop`, `POST /api/visits/:id/send-to-doctor`
 - **Doctor:** `POST|DELETE /api/visits/:id/diagnoses`, `POST|PUT|DELETE /api/visits/:id/medicines`, `POST|DELETE /api/visits/:id/orders`, `PUT|DELETE /api/visits/:id/surgery-advice`, `PUT /api/visits/:id/review`, `POST /api/visits/:id/sign`
-- **Counselor:** `GET /api/counselling/dashboard`, `GET /api/ot-slots`, `POST /api/estimates`, `GET|PUT /api/visits/:id/booking`, `POST /api/bookings/:id/{confirm,pending,postpone,cancel}`
+- **Counselor:** `GET /api/counselling/dashboard`, `GET /api/ot-slots`, `GET /api/visits/:id/booking`, `POST /api/visits/:id/booking/{confirm,pending,postpone,cancel}`
 - **Billing:** `POST /api/receipts`, `POST /api/bills`, `GET|PUT|DELETE /api/bills/:id`, `POST /api/bills/:id/{investigations,package,save}`
 - **Masters:** `GET /api/masters/{complaints,diagnoses,medicines,salts,services}`, `POST|PUT /api/masters/{complaints,medicines,services}`, `PUT /api/masters/services/:id/rates`
 
@@ -98,7 +98,7 @@ Each step ends with passing tests, a check on the live URL and one or more commi
 
 - **DONE:** a signed visit is done when no order or confirmed package is left unbilled.
 - **Bed categories:** General, Twin, Private and Deluxe, as in the text. The screens show five others, and the written rules win.
-- **Pending surgery:** the patient stays in COUNSELOR. Cancelling with a reason sends them to BILLING.
+- **Pending surgery:** the patient stays in COUNSELOR. Postponing or cancelling with a reason sends them to BILLING.
 - **Seed data:** the brief's seed file was not supplied, so ours is built from the brief. Invented values will be listed in the README.
 - **Interface:** our own design. The brief's screens only tell us which fields and actions are needed. RE, LE, allergy and AUTO colours follow the written rules.
 

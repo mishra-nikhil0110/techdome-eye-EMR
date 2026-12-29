@@ -90,6 +90,18 @@ Doctor, added in step 5:
 | `PUT /visits/:id/review`                         | Doctor                                  | Set the review date                          |
 | `POST /visits/:id/sign`                          | Doctor                                  | Sign, lock and route the visit               |
 
+Counselor, added in step 6:
+
+| Method and path                     | Roles     | Purpose                                                  |
+| ----------------------------------- | --------- | -------------------------------------------------------- |
+| `GET /counselling/dashboard`        | Counselor | Counts, today's counsellings, follow-ups due and OT list |
+| `GET /ot-slots?date=`               | Counselor | Every theatre slot on a date, and whether it is taken    |
+| `GET /visits/:id/booking`           | Counselor | The advised package, the booking and its defaults        |
+| `POST /visits/:id/booking/confirm`  | Counselor | Book the slot and send the patient to billing            |
+| `POST /visits/:id/booking/pending`  | Counselor | Keep the decision open until a follow-up date            |
+| `POST /visits/:id/booking/postpone` | Counselor | Postpone and free the slot                               |
+| `POST /visits/:id/booking/cancel`   | Counselor | Cancel the surgery                                       |
+
 ### `GET /health`
 
 Returns `{ "status": "ok", "time": "2026-12-29T11:55:00.578Z" }`. It does not check the database.
@@ -178,6 +190,18 @@ All return 204. An item needs `eye` (`RE`, `LE` or `BE`) if it is eye-related, a
 - **Review:** `{ "value": 1, "unit": "M" }`. The server works out the date. One week is used if nothing is set.
 - **Sign:** no body. Gets 409 if a clash is blocking, if the optometrist has not sent the patient, or if the visit is already signed. The patient goes to the counselor if surgery is advised, otherwise to billing.
 
+### Booking writes
+
+All return 204. Each body has the booking's `version`, 0 if there is none yet. An old version gets 409.
+
+- **Confirm:** `{ "surgeonId", "surgeryDate", "theatre", "slotStart", "operationType", "anaesthesia", "eye", "bedCategory", "payor", "discountBps", "services": [{ "serviceId", "eye"?, "discountBps" }], "version" }`. Discounts are in hundredths of a percent, so 10% is `1000`.
+- **Confirm is refused** with 422 for missing fields (they are named in the message), a past date, an unknown slot or a discount above the service's limit. A taken slot gets 409. A unique index in the database decides when two counselors confirm at the same moment.
+- **Pending:** the same body plus `followUpDate`. Fields may be `null`. The patient stays with the counselor.
+- **Postpone:** `{ "reason", "followUpDate"?, "version" }`. Frees the slot. The patient goes to billing and can be booked again later.
+- **Cancel:** `{ "reason", "version" }`. Final. The patient goes to billing. Refused with 409 if the surgery is already on a bill.
+
+The estimate uses the same shared pricing function on screen and on the server.
+
 ## What each step added
 
 - **0, plan:** `PLAN.md` with the stack, ERD, integrity rules, endpoints and cuts.
@@ -189,10 +213,11 @@ All return 204. An item needs `eye` (`RE`, `LE` or `BE`) if it is eye-related, a
 - **3, front office:** registration with duplicate warning, one visit a day, live queue, visit overview, and an audit row for each write.
 - **4, optometrist:** complaints, history and allergies, vision, glass Rx and eye pressure with auto-save, hand-over to the doctor, and the master-data cache.
 - **5, doctor:** diagnosis, medicines with the allergy block, investigations, surgery advice, review date, sign and lock, and a printable prescription.
+- **6, counselor:** dashboard, surgery booking with live estimate and discount limit, protected OT slots, follow-ups, postpone and cancel.
 
 ## Not done yet
 
 - "Add as new" in the complaint search comes with the admin console in step 8.
 - The overview shows the journey only. Cards for each stage come with their consoles.
-- Clicking a patient in the queue opens the overview, except for the optometrist and doctor, until the other consoles exist.
+- Clicking a patient in the queue opens the overview, except for the optometrist, doctor and counselor, until the other consoles exist.
 - Nothing is deployed yet.

@@ -13,11 +13,15 @@ export interface HistoryCondition extends NamedItem {
   readonly type: HistorySearch['type'];
 }
 
+export interface ServiceRecord extends ServiceItem {
+  readonly isActive: boolean;
+}
+
 export interface MasterRepository {
   listComplaints(): Promise<ClinicalItem[]>;
   listSalts(): Promise<NamedItem[]>;
   listHistoryConditions(): Promise<HistoryCondition[]>;
   listDiagnoses(): Promise<DiagnosisItem[]>;
   listMedicines(): Promise<MedicineItem[]>;
-  listServices(): Promise<ServiceItem[]>;
+  listServices(): Promise<ServiceRecord[]>;
 }

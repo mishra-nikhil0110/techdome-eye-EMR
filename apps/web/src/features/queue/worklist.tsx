@@ -3,6 +3,7 @@
 import type { QueueEntry, QueueStage } from '@eye-emr/shared';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { ErrorNotice } from '@/components/error-notice';
 import { formatWait, minutesBetween } from '@/lib/format';
 import { fetchQueue } from './queue-api';
@@ -12,6 +13,8 @@ const REFRESH_MS = 5_000;
 interface WorklistProps {
   readonly title: string;
   readonly basePath: string;
+  readonly intro?: ReactNode;
+  readonly children?: ReactNode;
   readonly groups: readonly {
     readonly stage: QueueStage;
     readonly label: string;
@@ -19,11 +22,12 @@ interface WorklistProps {
   }[];
 }
 
-export function Worklist({ title, basePath, groups }: WorklistProps) {
+export function Worklist({ title, basePath, groups, intro, children }: WorklistProps) {
   const queue = useQuery({ queryKey: ['queue'], queryFn: fetchQueue, refetchInterval: REFRESH_MS });
   return (
-    <div className="max-w-3xl space-y-8">
+    <div className="max-w-4xl space-y-8">
       <h1 className="text-2xl font-semibold">{title}</h1>
+      {intro}
       <ErrorNotice error={queue.error} />
       {queue.data &&
         groups.map((group) => (
@@ -37,6 +41,7 @@ export function Worklist({ title, basePath, groups }: WorklistProps) {
             />
           </section>
         ))}
+      {children}
     </div>
   );
 }

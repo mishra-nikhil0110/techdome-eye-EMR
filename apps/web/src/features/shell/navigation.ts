@@ -50,6 +50,7 @@ export const canOpen = (role: Role, pathname: string): boolean =>
 const VISIT_CONSOLES: Readonly<Partial<Record<Role, string>>> = {
   OPTOMETRIST: '/optometrist',
   DOCTOR: '/doctor',
+  COUNSELOR: '/counselor',
 };
 
 export const visitPathFor = (role: Role | undefined, visitId: string): string =>

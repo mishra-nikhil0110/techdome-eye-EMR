@@ -87,7 +87,7 @@ export class ConsultationService {
   }
 
   async addOrder(visitId: string, input: AddOrderInput, userId: string): Promise<void> {
-    await this.masterService.requireService(input.serviceId, 'INVESTIGATION', input.eye);
+    await this.masterService.requireService(input.serviceId, ['INVESTIGATION'], input.eye);
     await this.change(visitId, userId, async () => {
       const id = await this.consultations.addOrder(visitId, input, userId);
       return addition('visit_order', id, input);
@@ -108,7 +108,7 @@ export class ConsultationService {
     input: SurgeryAdviceInput,
     userId: string,
   ): Promise<void> {
-    await this.masterService.requireService(input.packageServiceId, 'PACKAGE', input.eye);
+    await this.masterService.requireService(input.packageServiceId, ['PACKAGE'], input.eye);
     await this.change(visitId, userId, async () => {
       const before = await this.consultations.findSurgeryAdvice(visitId);
       await this.consultations.saveSurgeryAdvice(visitId, input, userId);

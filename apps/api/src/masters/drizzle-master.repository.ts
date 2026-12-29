@@ -5,7 +5,6 @@ import type {
   DiagnosisItem,
   MedicineItem,
   NamedItem,
-  ServiceItem,
 } from '@eye-emr/shared';
 import { eq, sql } from 'drizzle-orm';
 import { DatabaseContext } from '../database/database-context';
@@ -19,7 +18,7 @@ import {
   salts,
   services,
 } from '../database/schema';
-import type { HistoryCondition, MasterRepository } from './master.repository';
+import type { HistoryCondition, MasterRepository, ServiceRecord } from './master.repository';
 
 @Injectable()
 export class DrizzleMasterRepository implements MasterRepository {
@@ -77,7 +76,7 @@ export class DrizzleMasterRepository implements MasterRepository {
       .groupBy(medicines.id);
   }
 
-  listServices(): Promise<ServiceItem[]> {
+  listServices(): Promise<ServiceRecord[]> {
     return this.database.executor
       .select({
         id: services.id,
@@ -87,13 +86,14 @@ export class DrizzleMasterRepository implements MasterRepository {
         code: services.code,
         department: services.department,
         category: services.category,
+        isActive: services.isActive,
+        maxDiscountBps: services.maxDiscountBps,
         ratesPaise: sql<
           Record<BedCategory, number>
         >`json_object_agg(${rateListItems.bedCategory}, ${rateListItems.ratePaise})`,
       })
       .from(services)
       .innerJoin(rateListItems, eq(rateListItems.serviceId, services.id))
-      .where(eq(services.isActive, true))
       .groupBy(services.id);
   }
 }

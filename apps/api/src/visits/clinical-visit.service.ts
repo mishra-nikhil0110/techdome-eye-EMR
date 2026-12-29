@@ -28,13 +28,18 @@ export class ClinicalVisitService {
   ) {}
 
   change<T>(visitId: string, work: (visit: LockedVisit) => Promise<T>): Promise<T> {
-    return this.unitOfWork.run(async () => {
-      const visit = await this.visits.lock(visitId);
-      if (!visit) {
-        throw new AppError('NOT_FOUND', 'Visit not found');
-      }
+    return this.withLock(visitId, (visit) => {
       if (visit.signedAt) {
         throw new AppError('CONFLICT', 'This visit is signed and can no longer be changed');
+      }
+      return work(visit);
+    });
+  }
+
+  changeSigned<T>(visitId: string, work: (visit: LockedVisit) => Promise<T>): Promise<T> {
+    return this.withLock(visitId, (visit) => {
+      if (!visit.signedAt) {
+        throw new AppError('CONFLICT', 'The doctor has not signed this visit yet');
       }
       return work(visit);
     });
@@ -79,5 +84,15 @@ export class ClinicalVisitService {
       },
       userId,
     );
+  }
+
+  private withLock<T>(visitId: string, work: (visit: LockedVisit) => Promise<T>): Promise<T> {
+    return this.unitOfWork.run(async () => {
+      const visit = await this.visits.lock(visitId);
+      if (!visit) {
+        throw new AppError('NOT_FOUND', 'Visit not found');
+      }
+      return work(visit);
+    });
   }
 }
