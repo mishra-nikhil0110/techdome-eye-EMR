@@ -10,6 +10,7 @@ import { CounsellingModule } from './counselling/counselling.module';
 import { HealthModule } from './health/health.module';
 import { MastersModule } from './masters/masters.module';
 import { OptometryModule } from './optometry/optometry.module';
+import { OverviewModule } from './overview/overview.module';
 import { PatientsModule } from './patients/patients.module';
 import { StaffModule } from './staff/staff.module';
 import { VisitsModule } from './visits/visits.module';
@@ -30,6 +31,7 @@ import { VisitsModule } from './visits/visits.module';
     ConsultationModule,
     CounsellingModule,
     BillingModule,
+    OverviewModule,
   ],
 })
 export class AppModule {}

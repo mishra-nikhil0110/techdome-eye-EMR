@@ -117,6 +117,20 @@ Billing, added in step 7:
 | `POST /bills/:id/package`        | Billing               | Pull the confirmed surgery package                 |
 | `POST /bills/:id/save`           | Billing               | Number and lock the bill                           |
 
+Admin, added in step 8:
+
+| Method and path                                         | Roles              | Purpose                                         |
+| ------------------------------------------------------- | ------------------ | ----------------------------------------------- |
+| `GET /masters/{services,complaints,medicines}/all`      | Admin              | Full lists, inactive items included, not cached |
+| `POST /masters/services`, `PUT /masters/services/:id`   | Admin              | Add or edit a service with its rates            |
+| `PUT /masters/services/:id/rates`                       | Admin              | Change rates and the discount limit             |
+| `POST /masters/complaints`                              | Admin, optometrist | Add a complaint, also from "Add as new"         |
+| `PUT /masters/complaints/:id`                           | Admin              | Edit or deactivate a complaint                  |
+| `POST /masters/medicines`, `PUT /masters/medicines/:id` | Admin              | Add or edit a medicine and its salts            |
+| `POST /masters/salts`                                   | Admin              | Add a salt                                      |
+
+Duplicate names and codes get 409, ignoring case and spaces. A changed department gets 422. Each write clears that list from the cache, so the next search is fresh.
+
 ### `GET /health`
 
 Returns `{ "status": "ok", "time": "2026-12-29T11:55:00.578Z" }`. It does not check the database.
@@ -238,10 +252,7 @@ The estimate uses the same shared pricing function on screen and on the server.
 - **5, doctor:** diagnosis, medicines with the allergy block, investigations, surgery advice, review date, sign and lock, and a printable prescription.
 - **6, counselor:** dashboard, surgery booking with live estimate and discount limit, protected OT slots, follow-ups, postpone and cancel.
 - **7, billing:** advance receipts, draft and saved bills with gapless numbers, investigations and package pull, advance adjustment and split payments.
+- **8, admin:** services, rate list, complaint and medicine masters, "Add as new" in the complaint search, and a card per stage on the overview.
+- **9, hardening:** one test that runs all 30 evaluator steps, the full lint and the README.
 
-## Not done yet
-
-- "Add as new" in the complaint search comes with the admin console in step 8.
-- The overview shows the journey only. Cards for each stage come with their consoles.
-- Clicking a patient in the queue opens the overview, except for the optometrist, doctor, counselor and billing, until the other consoles exist.
-- Nothing is deployed yet.
+The overview returns `summaries`, one per stage. Front office and admin get an empty list, because they do not read clinical data.

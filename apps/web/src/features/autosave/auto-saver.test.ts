@@ -2,7 +2,8 @@ import { ApiRequestError } from '@/lib/api-client';
 import { AutoSaver } from './auto-saver';
 import type { SaveStatus } from './auto-saver';
 
-const lastState = (onStatus: jest.Mock<void, [SaveStatus]>) => onStatus.mock.lastCall?.[0].state;
+const lastState = (onStatus: jest.Mock<SaveStatus, [SaveStatus]>) =>
+  onStatus.mock.lastCall?.[0].state;
 
 describe('AutoSaver', () => {
   beforeEach(() => {
@@ -15,7 +16,7 @@ describe('AutoSaver', () => {
 
   it('saves only the latest edit, within a second', async () => {
     const save = jest.fn().mockResolvedValue(1);
-    const onStatus = jest.fn();
+    const onStatus = jest.fn((status: SaveStatus) => status);
     const saver = new AutoSaver<string>(save, 0, onStatus);
     saver.queue('a');
     saver.queue('ab');
@@ -47,7 +48,7 @@ describe('AutoSaver', () => {
 
   it('keeps the edit and retries when offline', async () => {
     const save = jest.fn().mockRejectedValueOnce(new TypeError('offline')).mockResolvedValue(1);
-    const onStatus = jest.fn();
+    const onStatus = jest.fn((status: SaveStatus) => status);
     const saver = new AutoSaver<string>(save, 0, onStatus);
     saver.queue('a');
     await expect(saver.flush()).resolves.toBe(false);
@@ -58,7 +59,7 @@ describe('AutoSaver', () => {
 
   it('stops and explains when the server refuses the edit', async () => {
     const refusal = new ApiRequestError('CONFLICT', 'Someone else changed this section');
-    const onStatus = jest.fn();
+    const onStatus = jest.fn((status: SaveStatus) => status);
     const save = jest.fn().mockRejectedValue(refusal);
     const saver = new AutoSaver<string>(save, 0, onStatus);
     saver.queue('a');

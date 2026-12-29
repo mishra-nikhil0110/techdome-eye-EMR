@@ -1,5 +1,6 @@
 export * from './api-error';
 export * from './auth';
+export * from './admin';
 export * from './billing';
 export * from './consultation';
 export * from './counselling';

@@ -8,6 +8,7 @@ import { requestJson } from '@/lib/api-client';
 import { formatDate } from '@/lib/format';
 import { toJourney } from './journey';
 import { JourneyTrack } from './journey-track';
+import { StageCards } from './stage-cards';
 
 const REFRESH_MS = 5_000;
 
@@ -36,6 +37,7 @@ export function VisitOverview({ visitId }: Readonly<{ visitId: string }>) {
       />
       <h1 className="mb-6 text-2xl font-semibold">Visit on {formatDate(data.visit.visitDate)}</h1>
       <JourneyTrack steps={toJourney(data)} />
+      <StageCards summaries={data.summaries} />
     </>
   );
 }

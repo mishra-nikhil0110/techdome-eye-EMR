@@ -28,5 +28,6 @@ import { SeriesService } from './series.service';
     { provide: RECEIPT_REPOSITORY, useClass: DrizzleReceiptRepository },
     { provide: SERIES_REPOSITORY, useClass: DrizzleSeriesRepository },
   ],
+  exports: [BillReader],
 })
 export class BillingModule {}

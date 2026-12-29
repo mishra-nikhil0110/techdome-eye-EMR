@@ -99,12 +99,13 @@ Each step ends with passing tests, a check on the live URL and one or more commi
 - **DONE:** a signed visit is done when no order or confirmed package is left unbilled.
 - **Bed categories:** General, Twin, Private and Deluxe, as in the text. The screens show five others, and the written rules win.
 - **Pending surgery:** the patient stays in COUNSELOR. Postponing or cancelling with a reason sends them to BILLING.
-- **Seed data:** the brief's seed file was not supplied, so ours is built from the brief. Invented values will be listed in the README.
+- **Seed data:** the brief's seed file was not supplied, so ours is built from the brief. Invented values are listed in the README.
 - **Interface:** our own design. The brief's screens only tell us which fields and actions are needed. RE, LE, allergy and AUTO colours follow the written rules.
 
 ## Expected cuts
 
 - Queue refresh polls every 5 seconds instead of using server push.
-- First to go if time runs short: overview detail, dashboard extras, bulk "load all services".
+- Validity dates, package master and approval slabs are bonus work and were not built.
+- The rate list always shows every service, so there is no separate "load all services" button.
 - Never cut: server-side rules, database constraints, audit and their tests.
 - No bonus work until all 30 evaluator steps pass.

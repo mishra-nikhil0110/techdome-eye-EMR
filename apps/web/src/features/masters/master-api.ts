@@ -27,6 +27,12 @@ export const describeService = (service: ServiceItem): string =>
 export const searchComplaints: MasterSearcher<ClinicalItem> = (q, signal) =>
   requestJson(withQuery('/masters/complaints', { q }), clinicalItemSchema.array(), { signal });
 
+export const createComplaint = (name: string): Promise<ClinicalItem> =>
+  requestJson('/masters/complaints', clinicalItemSchema, {
+    method: 'POST',
+    body: { name, eyeRelated: true, isActive: true },
+  });
+
 export const searchSalts: MasterSearcher<NamedItem> = (q, signal) =>
   requestJson(withQuery('/masters/salts', { q }), namedItemSchema.array(), { signal });
 

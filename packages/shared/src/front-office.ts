@@ -72,6 +72,11 @@ export const queueSchema = z.object({
   ),
 });
 
+const stageSummarySchema = z.object({
+  stage: z.enum(QUEUE_STAGES),
+  lines: z.array(z.string()),
+});
+
 export const overviewSchema = z.object({
   patient: patientSchema,
   visit: visitSchema,
@@ -82,6 +87,7 @@ export const overviewSchema = z.object({
   journey: z.array(
     z.object({ stage: z.enum(QUEUE_STAGES), enteredAt: instant, enteredBy: z.string() }),
   ),
+  summaries: z.array(stageSummarySchema),
 });
 
 export type RegisterPatientInput = z.infer<typeof registerPatientSchema>;
@@ -94,4 +100,5 @@ export type Visit = z.infer<typeof visitSchema>;
 export type CreateVisitResult = z.infer<typeof createVisitResultSchema>;
 export type Queue = z.infer<typeof queueSchema>;
 export type QueueEntry = Queue['entries'][number];
+export type StageSummary = z.infer<typeof stageSummarySchema>;
 export type Overview = z.infer<typeof overviewSchema>;

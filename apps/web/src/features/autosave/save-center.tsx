@@ -15,14 +15,14 @@ import type { SaveStatus } from './auto-saver';
 
 interface Flushable {
   readonly hasUnsavedChanges: boolean;
-  flush(): Promise<boolean>;
+  readonly flush: () => Promise<boolean>;
 }
 
 interface SaveCenter {
   readonly statuses: ReadonlyMap<string, SaveStatus>;
-  report(key: string, status: SaveStatus): void;
-  register(key: string, saver: Flushable): () => void;
-  flushAll(): Promise<boolean>;
+  readonly report: (key: string, status: SaveStatus) => void;
+  readonly register: (key: string, saver: Flushable) => () => void;
+  readonly flushAll: () => Promise<boolean>;
 }
 
 const SaveCenterContext = createContext<SaveCenter | undefined>(undefined);

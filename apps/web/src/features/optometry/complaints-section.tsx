@@ -2,6 +2,7 @@
 
 import { COMPLAINT_SITES, DURATION_UNITS, hospitalDate, startDateOf } from '@eye-emr/shared';
 import type { AddComplaintInput, ClinicalItem } from '@eye-emr/shared';
+import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { Button } from '@/components/button';
@@ -11,7 +12,7 @@ import { ErrorNotice } from '@/components/error-notice';
 import { EyeTag } from '@/components/eye-tag';
 import { TextField } from '@/components/text-field';
 import { TypeAhead } from '@/components/type-ahead';
-import { searchComplaints } from '@/features/masters/master-api';
+import { createComplaint, searchComplaints } from '@/features/masters/master-api';
 import { addComplaint, removeComplaint, useWorkupChange } from '@/features/workup/workup-api';
 import type { WorkupProps } from '@/features/workup/workup-api';
 import { formatDate } from '@/lib/format';
@@ -25,6 +26,7 @@ export function ComplaintsSection({ workup }: WorkupProps) {
   const [picked, setPicked] = useState<ClinicalItem>();
   const add = useWorkupChange(visitId, addComplaint(visitId));
   const remove = useWorkupChange(visitId, removeComplaint(visitId));
+  const create = useMutation({ mutationFn: createComplaint, onSuccess: setPicked });
 
   const submit = (input: AddComplaintInput) => {
     add.mutate(input, {
@@ -45,6 +47,9 @@ export function ComplaintsSection({ workup }: WorkupProps) {
           add.reset();
           setPicked(item);
         }}
+        onAddNew={(name) => {
+          create.mutate(name);
+        }}
       />
       {picked && (
         <ComplaintDetails
@@ -54,7 +59,7 @@ export function ComplaintsSection({ workup }: WorkupProps) {
           onAdd={submit}
         />
       )}
-      <ErrorNotice error={add.error ?? remove.error} />
+      <ErrorNotice error={create.error ?? add.error ?? remove.error} />
       <EntryList
         emptyText="No complaints recorded."
         onRemove={remove.mutate}

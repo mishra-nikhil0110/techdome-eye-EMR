@@ -10,6 +10,7 @@ interface TypeAheadProps<T extends NamedItem> {
   readonly searchKey: string;
   readonly search: MasterSearcher<T>;
   readonly onPick: (item: T) => void;
+  readonly onAddNew?: (name: string) => void;
   readonly placeholder?: string;
   readonly autoFocus?: boolean;
   readonly describe?: (item: T) => string;
@@ -19,7 +20,7 @@ export function TypeAhead<T extends NamedItem>(props: Readonly<TypeAheadProps<T>
   const { label, placeholder, autoFocus, describe, ...options } = props;
   const id = useId();
   const list = useTypeAhead(options);
-  const hasActiveItem = list.isOpen && list.items.length > 0;
+  const hasActiveItem = list.isOpen && (list.items.length > 0 || Boolean(list.newName));
   return (
     <div className="relative">
       <label htmlFor={id} className="mb-1 block font-medium">
@@ -54,6 +55,8 @@ export function TypeAhead<T extends NamedItem>(props: Readonly<TypeAheadProps<T>
           highlighted={list.highlighted}
           emptyText={list.emptyText}
           onPick={list.pick}
+          newName={list.newName}
+          onAddNew={list.addNew}
           {...(describe && { describe })}
         />
       )}
@@ -67,11 +70,13 @@ interface SuggestionsProps<T extends NamedItem> {
   readonly highlighted: number;
   readonly emptyText: string | undefined;
   readonly onPick: (item: T) => void;
+  readonly newName: string | undefined;
+  readonly onAddNew: () => void;
   readonly describe?: (item: T) => string;
 }
 
 function Suggestions<T extends NamedItem>(props: SuggestionsProps<T>) {
-  const { id, items, highlighted, emptyText: message, onPick, describe } = props;
+  const { id, items, highlighted, emptyText: message, onPick, newName, onAddNew, describe } = props;
   if (items.length === 0 && !message) {
     return null;
   }
@@ -98,6 +103,20 @@ function Suggestions<T extends NamedItem>(props: SuggestionsProps<T>) {
           {describe && <span className="text-sm text-muted">{describe(item)}</span>}
         </li>
       ))}
+      {newName && (
+        <li
+          id={`${id}-${String(items.length)}`}
+          role="option"
+          aria-selected={highlighted === items.length}
+          className="flex min-h-9 cursor-pointer items-center border-t border-line px-3 font-medium text-accent hover:bg-accent-soft aria-selected:bg-accent-soft"
+          onMouseDown={(event) => {
+            event.preventDefault();
+            onAddNew();
+          }}
+        >
+          + Add &quot;{newName}&quot; as new
+        </li>
+      )}
     </ul>
   );
 }

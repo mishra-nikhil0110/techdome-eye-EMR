@@ -5,6 +5,7 @@ const overview = {
   visit: { stage: 'DOCTOR' },
   registeredAt: '2026-12-04T04:00:00.000Z',
   registeredBy: 'Ravi',
+  summaries: [],
   journey: [
     { stage: 'OPTOM', enteredAt: '2026-12-04T04:00:00.000Z', enteredBy: 'Ravi' },
     { stage: 'DOCTOR', enteredAt: '2026-12-04T04:20:00.000Z', enteredBy: 'Meena' },

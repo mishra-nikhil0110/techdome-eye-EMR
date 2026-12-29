@@ -9,14 +9,17 @@ interface TypeAheadOptions<T extends NamedItem> {
   readonly searchKey: string;
   readonly search: MasterSearcher<T>;
   readonly onPick: (item: T) => void;
+  readonly onAddNew?: (name: string) => void;
 }
 
 export function useTypeAhead<T extends NamedItem>(options: TypeAheadOptions<T>) {
-  const { searchKey, search, onPick } = options;
+  const { searchKey, search, onPick, onAddNew } = options;
   const [text, setText] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const { items, isCurrent, emptyText } = useMasterSearch(searchKey, search, isOpen, text.trim());
+
+  const newName = onAddNew && isCurrent ? findNewName(items, text) : undefined;
 
   const change = (next: string) => {
     setText(next);
@@ -28,29 +31,31 @@ export function useTypeAhead<T extends NamedItem>(options: TypeAheadOptions<T>) 
     change('');
     setIsOpen(false);
   };
+  const addNew = () => {
+    if (newName) {
+      onAddNew?.(newName);
+      change('');
+      setIsOpen(false);
+    }
+  };
   const pickHighlighted = () => {
     const item = items[highlighted];
-    if (isOpen && isCurrent && item) {
-      pick(item);
+    if (isOpen && isCurrent) {
+      if (item) {
+        pick(item);
+      } else {
+        addNew();
+      }
     }
   };
   const move = (offset: number) => {
     setIsOpen(true);
-    setHighlighted((current) => Math.max(0, Math.min(current + offset, items.length - 1)));
+    setHighlighted((current) =>
+      Math.max(0, Math.min(current + offset, items.length - (newName ? 0 : 1))),
+    );
   };
-  const actions = toKeyActions({
-    move,
-    pickHighlighted,
-    close: () => {
-      setIsOpen(false);
-    },
-  });
-  const handleKey = (event: KeyboardEvent) => {
-    const action = actions[event.key];
-    if (action) {
-      event.preventDefault();
-      action();
-    }
+  const close = () => {
+    setIsOpen(false);
   };
   return {
     text,
@@ -58,12 +63,22 @@ export function useTypeAhead<T extends NamedItem>(options: TypeAheadOptions<T>) 
     isOpen,
     highlighted,
     emptyText,
+    newName,
+    addNew,
     change,
     pick,
     setIsOpen,
-    handleKey,
+    handleKey: createKeyHandler({ move, pickHighlighted, close }),
   };
 }
+
+function findNewName(items: readonly NamedItem[], text: string): string | undefined {
+  const name = text.trim();
+  const isListed = items.some((item) => normalizeName(item.name) === normalizeName(name));
+  return name && !isListed ? name : undefined;
+}
+
+const normalizeName = (name: string): string => name.replaceAll(/\s/g, '').toLowerCase();
 
 function useMasterSearch<T extends NamedItem>(
   searchKey: string,
@@ -91,6 +106,17 @@ interface KeyHandlers {
   readonly move: (offset: number) => void;
   readonly pickHighlighted: () => void;
   readonly close: () => void;
+}
+
+function createKeyHandler(keys: KeyHandlers): (event: KeyboardEvent) => void {
+  const actions = toKeyActions(keys);
+  return (event) => {
+    const action = actions[event.key];
+    if (action) {
+      event.preventDefault();
+      action();
+    }
+  };
 }
 
 const toKeyActions = (keys: KeyHandlers): Readonly<Record<string, () => void>> => ({

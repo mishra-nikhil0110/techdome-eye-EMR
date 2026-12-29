@@ -65,13 +65,17 @@ export class AutoSaver<T> {
       this.pending = undefined;
       try {
         this.version = await this.save(attempt.value, this.version);
-        this.onStatus(this.pending ? { state: 'saving' } : { state: 'saved', at: new Date() });
+        this.onStatus(this.hasPending() ? { state: 'saving' } : { state: 'saved', at: new Date() });
       } catch (error) {
         this.pending ??= attempt;
         this.handleFailure(error);
         return;
       }
     }
+  }
+
+  private hasPending(): boolean {
+    return this.pending !== undefined;
   }
 
   private handleFailure(error: unknown): void {

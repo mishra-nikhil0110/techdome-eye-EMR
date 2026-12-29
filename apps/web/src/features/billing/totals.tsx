@@ -3,7 +3,7 @@ import type { Bill } from '@eye-emr/shared';
 
 type TotalsProps = Pick<Bill, 'netPaise' | 'adjustedPaise' | 'payablePaise'>;
 
-export function Totals({ netPaise, adjustedPaise, payablePaise }: TotalsProps) {
+export function Totals({ netPaise, adjustedPaise, payablePaise }: Readonly<TotalsProps>) {
   return (
     <dl className="grid grid-cols-[1fr_auto] gap-y-2">
       <dt>Net bill</dt>
