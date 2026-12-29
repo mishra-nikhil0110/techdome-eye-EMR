@@ -1,0 +1,580 @@
+{
+  "users": [
+    {
+      "username": "frontoffice",
+      "displayName": "Ravi Teja",
+      "role": "FRONT_OFFICE"
+    },
+    {
+      "username": "optometrist",
+      "displayName": "Meena Reddy",
+      "role": "OPTOMETRIST"
+    },
+    {
+      "username": "arjun",
+      "displayName": "Dr. Arjun Rao",
+      "role": "DOCTOR"
+    },
+    {
+      "username": "kavita",
+      "displayName": "Dr. Kavita Nair",
+      "role": "DOCTOR"
+    },
+    {
+      "username": "counselor",
+      "displayName": "Sunita Sharma",
+      "role": "COUNSELOR"
+    },
+    {
+      "username": "billing",
+      "displayName": "Farhan Ali",
+      "role": "BILLING"
+    },
+    {
+      "username": "admin",
+      "displayName": "Priya Menon",
+      "role": "ADMIN"
+    }
+  ],
+  "salts": [
+    "Moxifloxacin",
+    "Ciprofloxacin",
+    "Tobramycin",
+    "Dexamethasone",
+    "Prednisolone",
+    "Timolol",
+    "Latanoprost",
+    "Carboxymethylcellulose",
+    "Olopatadine",
+    "Atropine",
+    "Paracetamol",
+    "Ibuprofen",
+    "Amoxicillin",
+    "Sulfacetamide"
+  ],
+  "complaints": [
+    {
+      "name": "Blurry vision for distance",
+      "eyeRelated": true,
+      "isDefault": true
+    },
+    {
+      "name": "Blurry vision for near",
+      "eyeRelated": true,
+      "isDefault": true
+    },
+    {
+      "name": "Diminished vision",
+      "eyeRelated": true,
+      "isDefault": false
+    },
+    {
+      "name": "Vision fluctuation",
+      "eyeRelated": true,
+      "isDefault": false
+    },
+    {
+      "name": "Redness",
+      "eyeRelated": true,
+      "isDefault": true
+    },
+    {
+      "name": "Watering",
+      "eyeRelated": true,
+      "isDefault": true
+    },
+    {
+      "name": "Itching",
+      "eyeRelated": true,
+      "isDefault": true
+    },
+    {
+      "name": "Eye pain",
+      "eyeRelated": true,
+      "isDefault": false
+    },
+    {
+      "name": "Burning sensation",
+      "eyeRelated": true,
+      "isDefault": false
+    },
+    {
+      "name": "Discharge",
+      "eyeRelated": true,
+      "isDefault": false
+    },
+    {
+      "name": "Floaters",
+      "eyeRelated": true,
+      "isDefault": false
+    },
+    {
+      "name": "Diplopia",
+      "eyeRelated": true,
+      "isDefault": false
+    },
+    {
+      "name": "Headache",
+      "eyeRelated": false,
+      "isDefault": true
+    },
+    {
+      "name": "Dizziness",
+      "eyeRelated": false,
+      "isDefault": false
+    }
+  ],
+  "diagnoses": [
+    {
+      "name": "Myopia",
+      "eyeRelated": true,
+      "isDefault": true,
+      "icdCode": "H52.1"
+    },
+    {
+      "name": "Hypermetropia",
+      "eyeRelated": true,
+      "isDefault": false,
+      "icdCode": "H52.0"
+    },
+    {
+      "name": "Astigmatism",
+      "eyeRelated": true,
+      "isDefault": false,
+      "icdCode": "H52.2"
+    },
+    {
+      "name": "Presbyopia",
+      "eyeRelated": true,
+      "isDefault": false,
+      "icdCode": "H52.4"
+    },
+    {
+      "name": "Senile nuclear cataract",
+      "eyeRelated": true,
+      "isDefault": true,
+      "icdCode": "H25.1"
+    },
+    {
+      "name": "Cataract, unspecified",
+      "eyeRelated": true,
+      "isDefault": false,
+      "icdCode": "H26.9"
+    },
+    {
+      "name": "Primary open-angle glaucoma",
+      "eyeRelated": true,
+      "isDefault": true,
+      "icdCode": "H40.11"
+    },
+    {
+      "name": "Dry eye syndrome",
+      "eyeRelated": true,
+      "isDefault": true,
+      "icdCode": "H04.12"
+    },
+    {
+      "name": "Allergic conjunctivitis",
+      "eyeRelated": true,
+      "isDefault": false,
+      "icdCode": "H10.1"
+    },
+    {
+      "name": "Diabetic retinopathy",
+      "eyeRelated": true,
+      "isDefault": false,
+      "icdCode": "E11.319"
+    },
+    {
+      "name": "Migraine",
+      "eyeRelated": false,
+      "isDefault": false,
+      "icdCode": "G43.9"
+    }
+  ],
+  "historyConditions": [
+    {
+      "type": "OCULAR",
+      "name": "Spectacle use"
+    },
+    {
+      "type": "OCULAR",
+      "name": "Contact lens use"
+    },
+    {
+      "type": "OCULAR",
+      "name": "Cataract surgery"
+    },
+    {
+      "type": "OCULAR",
+      "name": "Glaucoma"
+    },
+    {
+      "type": "OCULAR",
+      "name": "Eye injury"
+    },
+    {
+      "type": "OCULAR",
+      "name": "LASIK"
+    },
+    {
+      "type": "SYSTEMIC",
+      "name": "Diabetes"
+    },
+    {
+      "type": "SYSTEMIC",
+      "name": "Hypertension"
+    },
+    {
+      "type": "SYSTEMIC",
+      "name": "Thyroid disorder"
+    },
+    {
+      "type": "SYSTEMIC",
+      "name": "Asthma"
+    },
+    {
+      "type": "SYSTEMIC",
+      "name": "Cardiac disease"
+    },
+    {
+      "type": "FAMILY",
+      "name": "Glaucoma"
+    },
+    {
+      "type": "FAMILY",
+      "name": "Diabetes"
+    },
+    {
+      "type": "FAMILY",
+      "name": "Hypertension"
+    },
+    {
+      "type": "FAMILY",
+      "name": "Retinal disease"
+    },
+    {
+      "type": "FAMILY",
+      "name": "Squint"
+    }
+  ],
+  "medicines": [
+    {
+      "name": "Moxifloxacin 0.5% eye drops",
+      "eyeRelated": true,
+      "isDefault": true,
+      "salts": ["Moxifloxacin"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "QID",
+      "defaultDays": 7
+    },
+    {
+      "name": "Moxifloxacin + Dexamethasone eye drops",
+      "eyeRelated": true,
+      "isDefault": false,
+      "salts": ["Moxifloxacin", "Dexamethasone"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "QID",
+      "defaultDays": 7
+    },
+    {
+      "name": "Ciprofloxacin 0.3% eye drops",
+      "eyeRelated": true,
+      "isDefault": true,
+      "salts": ["Ciprofloxacin"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "QID",
+      "defaultDays": 7
+    },
+    {
+      "name": "Tobramycin 0.3% eye drops",
+      "eyeRelated": true,
+      "isDefault": false,
+      "salts": ["Tobramycin"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "QID",
+      "defaultDays": 7
+    },
+    {
+      "name": "Prednisolone 1% eye drops",
+      "eyeRelated": true,
+      "isDefault": false,
+      "salts": ["Prednisolone"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "QID",
+      "defaultDays": 14
+    },
+    {
+      "name": "Timolol 0.5% eye drops",
+      "eyeRelated": true,
+      "isDefault": false,
+      "salts": ["Timolol"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "BD",
+      "defaultDays": 30
+    },
+    {
+      "name": "Latanoprost 0.005% eye drops",
+      "eyeRelated": true,
+      "isDefault": false,
+      "salts": ["Latanoprost"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "HS",
+      "defaultDays": 30
+    },
+    {
+      "name": "Carboxymethylcellulose 0.5% eye drops",
+      "eyeRelated": true,
+      "isDefault": true,
+      "salts": ["Carboxymethylcellulose"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "QID",
+      "defaultDays": 30
+    },
+    {
+      "name": "Olopatadine 0.1% eye drops",
+      "eyeRelated": true,
+      "isDefault": false,
+      "salts": ["Olopatadine"],
+      "defaultDose": "1 drop",
+      "defaultFrequency": "BD",
+      "defaultDays": 14
+    },
+    {
+      "name": "Paracetamol 650 mg tablet",
+      "eyeRelated": false,
+      "isDefault": false,
+      "salts": ["Paracetamol"],
+      "defaultDose": "1 tablet",
+      "defaultFrequency": "SOS",
+      "defaultDays": 3
+    },
+    {
+      "name": "Ibuprofen 400 mg tablet",
+      "eyeRelated": false,
+      "isDefault": false,
+      "salts": ["Ibuprofen"],
+      "defaultDose": "1 tablet",
+      "defaultFrequency": "BD",
+      "defaultDays": 3
+    }
+  ],
+  "services": [
+    {
+      "name": "Consultation",
+      "eyeRelated": false,
+      "isDefault": true,
+      "code": "CON",
+      "department": "OPD",
+      "category": "CONSULTATION",
+      "type": "OPD",
+      "maxDiscountPct": 10,
+      "ratesInRupees": {
+        "GENERAL": 500,
+        "TWIN": 500,
+        "PRIVATE": 500,
+        "DELUXE": 500
+      }
+    },
+    {
+      "name": "OCT Retina",
+      "eyeRelated": true,
+      "isDefault": true,
+      "code": "OCT",
+      "department": "Diagnostics",
+      "category": "INVESTIGATION",
+      "type": "ALL",
+      "maxDiscountPct": 10,
+      "ratesInRupees": {
+        "GENERAL": 2500,
+        "TWIN": 2500,
+        "PRIVATE": 2500,
+        "DELUXE": 2500
+      }
+    },
+    {
+      "name": "B-Scan",
+      "eyeRelated": true,
+      "isDefault": true,
+      "code": "BSCAN",
+      "department": "Diagnostics",
+      "category": "INVESTIGATION",
+      "type": "ALL",
+      "maxDiscountPct": 10,
+      "ratesInRupees": {
+        "GENERAL": 1250,
+        "TWIN": 1250,
+        "PRIVATE": 1250,
+        "DELUXE": 1250
+      }
+    },
+    {
+      "name": "Biometry",
+      "eyeRelated": true,
+      "isDefault": true,
+      "code": "BIO",
+      "department": "Diagnostics",
+      "category": "INVESTIGATION",
+      "type": "ALL",
+      "maxDiscountPct": 10,
+      "ratesInRupees": {
+        "GENERAL": 900,
+        "TWIN": 900,
+        "PRIVATE": 900,
+        "DELUXE": 900
+      }
+    },
+    {
+      "name": "Visual Field Test",
+      "eyeRelated": true,
+      "isDefault": false,
+      "code": "VF",
+      "department": "Diagnostics",
+      "category": "INVESTIGATION",
+      "type": "ALL",
+      "maxDiscountPct": 10,
+      "ratesInRupees": {
+        "GENERAL": 1500,
+        "TWIN": 1500,
+        "PRIVATE": 1500,
+        "DELUXE": 1500
+      }
+    },
+    {
+      "name": "Fundus Photography",
+      "eyeRelated": true,
+      "isDefault": false,
+      "code": "FUNDUS",
+      "department": "Diagnostics",
+      "category": "INVESTIGATION",
+      "type": "ALL",
+      "maxDiscountPct": 10,
+      "ratesInRupees": {
+        "GENERAL": 1000,
+        "TWIN": 1000,
+        "PRIVATE": 1000,
+        "DELUXE": 1000
+      }
+    },
+    {
+      "name": "Corneal Topography",
+      "eyeRelated": true,
+      "isDefault": false,
+      "code": "TOPO",
+      "department": "Diagnostics",
+      "category": "INVESTIGATION",
+      "type": "ALL",
+      "maxDiscountPct": 10,
+      "ratesInRupees": {
+        "GENERAL": 1800,
+        "TWIN": 1800,
+        "PRIVATE": 1800,
+        "DELUXE": 1800
+      }
+    },
+    {
+      "name": "Blood Glucose",
+      "eyeRelated": false,
+      "isDefault": false,
+      "code": "GLU",
+      "department": "Laboratory",
+      "category": "INVESTIGATION",
+      "type": "ALL",
+      "maxDiscountPct": 0,
+      "ratesInRupees": {
+        "GENERAL": 150,
+        "TWIN": 150,
+        "PRIVATE": 150,
+        "DELUXE": 150
+      }
+    },
+    {
+      "name": "Foreign Body Removal",
+      "eyeRelated": true,
+      "isDefault": false,
+      "code": "FBR",
+      "department": "Minor OT",
+      "category": "PROCEDURE",
+      "type": "OPD",
+      "maxDiscountPct": 5,
+      "ratesInRupees": {
+        "GENERAL": 800,
+        "TWIN": 800,
+        "PRIVATE": 800,
+        "DELUXE": 800
+      }
+    },
+    {
+      "name": "MICS Cataract with IOL",
+      "eyeRelated": true,
+      "isDefault": true,
+      "code": "MICS",
+      "department": "Cataract",
+      "category": "PACKAGE",
+      "type": "ALL",
+      "maxDiscountPct": 10,
+      "ratesInRupees": {
+        "GENERAL": 35000,
+        "TWIN": 40000,
+        "PRIVATE": 48000,
+        "DELUXE": 58000
+      }
+    },
+    {
+      "name": "Trabeculectomy",
+      "eyeRelated": true,
+      "isDefault": false,
+      "code": "TRAB",
+      "department": "Glaucoma",
+      "category": "PACKAGE",
+      "type": "ALL",
+      "maxDiscountPct": 5,
+      "ratesInRupees": {
+        "GENERAL": 30000,
+        "TWIN": 34000,
+        "PRIVATE": 40000,
+        "DELUXE": 48000
+      }
+    },
+    {
+      "name": "Vitrectomy",
+      "eyeRelated": true,
+      "isDefault": false,
+      "code": "VIT",
+      "department": "Retina",
+      "category": "PACKAGE",
+      "type": "ALL",
+      "maxDiscountPct": 5,
+      "ratesInRupees": {
+        "GENERAL": 55000,
+        "TWIN": 62000,
+        "PRIVATE": 72000,
+        "DELUXE": 85000
+      }
+    }
+  ],
+  "holidays": [
+    {
+      "day": "2026-12-25",
+      "name": "Christmas Day"
+    },
+    {
+      "day": "2027-01-26",
+      "name": "Republic Day"
+    },
+    {
+      "day": "2027-08-15",
+      "name": "Independence Day"
+    },
+    {
+      "day": "2027-10-02",
+      "name": "Gandhi Jayanti"
+    },
+    {
+      "day": "2027-12-25",
+      "name": "Christmas Day"
+    }
+  ],
+  "theatres": ["OT-1", "OT-2"],
+  "slotTimes": ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "12:30"]
+}
