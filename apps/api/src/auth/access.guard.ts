@@ -16,12 +16,12 @@ export class AccessGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    if (this.readMetadata<boolean>(PUBLIC_ACCESS, context)) {
+    if (this.isPublic(context)) {
       return true;
     }
     const request = context.switchToHttp().getRequest<SessionRequest>();
     const user = await this.authService.authenticate(readSessionToken(request) ?? '');
-    const allowedRoles = this.readMetadata<readonly Role[]>(ALLOWED_ROLES, context) ?? [];
+    const allowedRoles = this.allowedRoles(context);
     if (!allowedRoles.includes(user.role)) {
       throw new AppError('FORBIDDEN', 'Your role cannot do this');
     }
@@ -29,10 +29,21 @@ export class AccessGuard implements CanActivate {
     return true;
   }
 
-  private readMetadata<T>(key: string, context: ExecutionContext): T | undefined {
-    return this.reflector.getAllAndOverride<T | undefined>(key, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+  private isPublic(context: ExecutionContext): boolean {
+    return (
+      this.reflector.getAllAndOverride<boolean | undefined>(PUBLIC_ACCESS, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? false
+    );
+  }
+
+  private allowedRoles(context: ExecutionContext): readonly Role[] {
+    return (
+      this.reflector.getAllAndOverride<readonly Role[] | undefined>(ALLOWED_ROLES, [
+        context.getHandler(),
+        context.getClass(),
+      ]) ?? []
+    );
   }
 }

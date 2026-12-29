@@ -4,6 +4,8 @@ import { ENV } from '../config/env';
 import type { Env } from '../config/env';
 import { connectDatabase, DATABASE } from './database';
 import type { DatabaseConnection } from './database';
+import { DatabaseContext } from './database-context';
+import { UNIT_OF_WORK } from './unit-of-work';
 
 const DATABASE_CONNECTION = Symbol('DATABASE_CONNECTION');
 
@@ -20,8 +22,10 @@ const DATABASE_CONNECTION = Symbol('DATABASE_CONNECTION');
       inject: [DATABASE_CONNECTION],
       useFactory: (connection: DatabaseConnection) => connection.db,
     },
+    DatabaseContext,
+    { provide: UNIT_OF_WORK, useExisting: DatabaseContext },
   ],
-  exports: [DATABASE],
+  exports: [DATABASE, DatabaseContext, UNIT_OF_WORK],
 })
 export class DatabaseModule implements OnApplicationShutdown {
   constructor(@Inject(DATABASE_CONNECTION) private readonly connection: DatabaseConnection) {}

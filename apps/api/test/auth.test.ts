@@ -82,7 +82,7 @@ class ProbeModule {}
 
 describe('sign in and roles', () => {
   let app: NestExpressApplication;
-  let now = new Date('2026-12-04T04:00:00.000Z');
+  let now = new Date();
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [ProbeModule] })

@@ -16,7 +16,7 @@ export function Button({
   type = 'button',
   className = '',
   ...rest
-}: ButtonProps) {
+}: Readonly<ButtonProps>) {
   return (
     <button
       type={type}

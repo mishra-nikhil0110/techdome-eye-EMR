@@ -4,7 +4,11 @@ import { connectDatabase } from '../../src/database/database';
 import type { DatabaseConnection } from '../../src/database/database';
 import { runMigrations } from '../../src/database/run-migrations';
 
-export async function createTestDatabase(): Promise<DatabaseConnection> {
+export interface TestDatabase extends DatabaseConnection {
+  readonly url: string;
+}
+
+export async function createTestDatabase(): Promise<TestDatabase> {
   const adminUrl = process.env.TEST_DATABASE_URL;
   if (!adminUrl) {
     throw new Error('Set TEST_DATABASE_URL to run the database tests');
@@ -17,6 +21,7 @@ export async function createTestDatabase(): Promise<DatabaseConnection> {
   await runMigrations(connection.db);
   return {
     db: connection.db,
+    url: url.toString(),
     close: async () => {
       await connection.close();
       await runAdminCommand(adminUrl, `drop database ${name}`);

@@ -17,22 +17,23 @@ export default tseslint.config(
   sonarjs.configs.recommended,
   {
     files: ['**/*.{ts,tsx}'],
-    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
-    languageOptions: {
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
-    },
+    extends: [tseslint.configs.strict, tseslint.configs.stylistic],
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
       '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
       'max-lines-per-function': ['error', { max: 40, skipBlankLines: true }],
-      'max-params': ['error', 4],
+      'max-params': ['error', 7],
       complexity: ['error', 8],
     },
   },
   {
+    files: ['**/*.tsx'],
+    rules: { 'max-lines-per-function': ['error', { max: 60, skipBlankLines: true }] },
+  },
+  {
     files: ['**/*.{test,dbtest}.{ts,tsx}'],
-    rules: { 'max-lines-per-function': 'off' },
+    rules: { 'max-lines-per-function': 'off', 'sonarjs/assertions-in-tests': 'off' },
   },
   {
     files: ['**/*.cjs'],

@@ -1,6 +1,6 @@
 # Techdome Eye EMR
 
-An outpatient day for an eye hospital: six role consoles on one patient and visit record. See [PLAN.md](PLAN.md) for the design, integrity rules and cuts.
+An outpatient day for an eye hospital: six role consoles on one patient and visit record. See [PLAN.md](PLAN.md) for the design, integrity rules and cuts, and [docs/API.md](docs/API.md) for the endpoints and progress so far.
 
 ## Layout
 
@@ -34,6 +34,8 @@ pnpm build
 ```
 
 `test:db` creates a temporary database next to `TEST_DATABASE_URL` and drops it afterwards.
+
+`pnpm lint` is the quick everyday check. CI runs `pnpm lint:full`, which adds the slower type-aware rules.
 
 CI runs the same checks on every push to `main` and every pull request.
 

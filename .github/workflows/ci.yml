@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: ['format:check', lint, typecheck, test, build]
+        task: ['format:check', 'lint:full', typecheck, test, build]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

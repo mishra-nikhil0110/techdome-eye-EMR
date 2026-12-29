@@ -1,0 +1,104 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { Overview, QueueEntry, Visit } from '@eye-emr/shared';
+import { and, asc, eq, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
+import { DatabaseContext } from '../database/database-context';
+import { patients, users, visits, visitStageEvents } from '../database/schema';
+import type { NewVisit, StageChange, VisitCreation, VisitRepository } from './visit.repository';
+
+@Injectable()
+export class DrizzleVisitRepository implements VisitRepository {
+  constructor(@Inject(DatabaseContext) private readonly database: DatabaseContext) {}
+
+  async createIfAbsent({ authorId, ...visit }: NewVisit): Promise<string | undefined> {
+    const [created] = await this.database.executor
+      .insert(visits)
+      .values({ ...visit, createdBy: authorId, updatedBy: authorId })
+      .onConflictDoNothing({ target: [visits.patientId, visits.visitDate] })
+      .returning({ id: visits.id });
+    return created?.id;
+  }
+
+  findByPatientAndDate(patientId: string, visitDate: string): Promise<Visit | undefined> {
+    return this.findOne(and(eq(visits.patientId, patientId), eq(visits.visitDate, visitDate)));
+  }
+
+  findById(id: string): Promise<Visit | undefined> {
+    return this.findOne(eq(visits.id, id));
+  }
+
+  async findCreation(id: string): Promise<VisitCreation | undefined> {
+    const [creation] = await this.database.executor
+      .select({ createdAt: visits.createdAt, createdBy: users.displayName })
+      .from(visits)
+      .innerJoin(users, eq(users.id, visits.createdBy))
+      .where(eq(visits.id, id));
+    return creation;
+  }
+
+  async recordStage(change: StageChange): Promise<void> {
+    await this.database.executor.insert(visitStageEvents).values(change);
+  }
+
+  async listJourney(id: string): Promise<Overview['journey']> {
+    const events = await this.database.executor
+      .select({
+        stage: visitStageEvents.stage,
+        enteredAt: visitStageEvents.enteredAt,
+        enteredBy: users.displayName,
+      })
+      .from(visitStageEvents)
+      .innerJoin(users, eq(users.id, visitStageEvents.enteredBy))
+      .where(eq(visitStageEvents.visitId, id))
+      .orderBy(asc(visitStageEvents.enteredAt));
+    return events.map((event) => ({ ...event, enteredAt: event.enteredAt.toISOString() }));
+  }
+
+  async listQueue(visitDate: string): Promise<QueueEntry[]> {
+    const { executor } = this.database;
+    const latest = executor
+      .select({
+        visitId: visitStageEvents.visitId,
+        enteredAt: sql`max(${visitStageEvents.enteredAt})`
+          .mapWith(visitStageEvents.enteredAt)
+          .as('entered_at'),
+      })
+      .from(visitStageEvents)
+      .innerJoin(visits, eq(visits.id, visitStageEvents.visitId))
+      .where(eq(visits.visitDate, visitDate))
+      .groupBy(visitStageEvents.visitId)
+      .as('latest');
+    const rows = await executor
+      .select({
+        visitId: visits.id,
+        patientName: sql<string>`${patients.firstName} || ' ' || ${patients.lastName}`,
+        uhid: patients.uhid,
+        doctorName: users.displayName,
+        stage: visits.stage,
+        stageEnteredAt: latest.enteredAt,
+      })
+      .from(visits)
+      .innerJoin(patients, eq(patients.id, visits.patientId))
+      .innerJoin(users, eq(users.id, visits.doctorId))
+      .innerJoin(latest, eq(latest.visitId, visits.id))
+      .where(eq(visits.visitDate, visitDate))
+      .orderBy(asc(latest.enteredAt));
+    return rows.map((row) => ({ ...row, stageEnteredAt: row.stageEnteredAt.toISOString() }));
+  }
+
+  private async findOne(condition: SQL | undefined): Promise<Visit | undefined> {
+    const [row] = await this.database.executor
+      .select({
+        id: visits.id,
+        patientId: visits.patientId,
+        doctorName: users.displayName,
+        visitDate: visits.visitDate,
+        stage: visits.stage,
+        signedAt: visits.signedAt,
+      })
+      .from(visits)
+      .innerJoin(users, eq(users.id, visits.doctorId))
+      .where(condition);
+    return row && { ...row, signedAt: row.signedAt?.toISOString() ?? null };
+  }
+}

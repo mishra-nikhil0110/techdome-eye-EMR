@@ -2,17 +2,13 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { Button } from '@/components/button';
+import { ErrorNotice } from '@/components/error-notice';
 import { TextField } from '@/components/text-field';
 import { homePathFor } from '@/features/shell/navigation';
-import { ApiRequestError } from '@/lib/api-client';
+import { fieldErrorsOf, readText } from '@/lib/form-data';
 import { SESSION_KEY, signIn } from './session-api';
-
-const readText = (form: FormData, name: string): string => {
-  const value = form.get(name);
-  return typeof value === 'string' ? value : '';
-};
 
 export function LoginForm() {
   const router = useRouter();
@@ -25,10 +21,10 @@ export function LoginForm() {
       router.replace(homePathFor(user.role));
     },
   });
-  const fields = login.error instanceof ApiRequestError ? login.error.fields : {};
+  const fields = fieldErrorsOf(login.error);
   const hasFieldErrors = Object.keys(fields).length > 0;
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     login.mutate({ username: readText(form, 'username'), password: readText(form, 'password') });
@@ -50,11 +46,7 @@ export function LoginForm() {
         autoComplete="current-password"
         error={fields.password}
       />
-      {login.error && !hasFieldErrors && (
-        <p role="alert" className="rounded-md bg-allergy-soft px-3 py-2 text-allergy">
-          {login.error.message}
-        </p>
-      )}
+      {!hasFieldErrors && <ErrorNotice error={login.error} />}
       <Button type="submit" disabled={login.isPending} className="min-h-10 w-full">
         {login.isPending ? 'Signing in...' : 'Sign in'}
       </Button>

@@ -1,9 +1,25 @@
 import { Module } from '@nestjs/common';
+import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { CommonModule } from './common/common.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { PatientsModule } from './patients/patients.module';
+import { StaffModule } from './staff/staff.module';
+import { VisitsModule } from './visits/visits.module';
 
-@Module({ imports: [ConfigModule, CommonModule, DatabaseModule, AuthModule, HealthModule] })
+@Module({
+  imports: [
+    ConfigModule,
+    CommonModule,
+    DatabaseModule,
+    AuditModule,
+    AuthModule,
+    HealthModule,
+    StaffModule,
+    PatientsModule,
+    VisitsModule,
+  ],
+})
 export class AppModule {}
