@@ -4,7 +4,13 @@ import { and, asc, eq, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { DatabaseContext } from '../database/database-context';
 import { patients, users, visits, visitStageEvents } from '../database/schema';
-import type { NewVisit, StageChange, VisitCreation, VisitRepository } from './visit.repository';
+import type {
+  LockedVisit,
+  NewVisit,
+  StageChange,
+  VisitCreation,
+  VisitRepository,
+} from './visit.repository';
 
 @Injectable()
 export class DrizzleVisitRepository implements VisitRepository {
@@ -17,6 +23,28 @@ export class DrizzleVisitRepository implements VisitRepository {
       .onConflictDoNothing({ target: [visits.patientId, visits.visitDate] })
       .returning({ id: visits.id });
     return created?.id;
+  }
+
+  async lock(id: string): Promise<LockedVisit | undefined> {
+    const [visit] = await this.database.executor
+      .select({
+        id: visits.id,
+        patientId: visits.patientId,
+        visitDate: visits.visitDate,
+        stage: visits.stage,
+        signedAt: visits.signedAt,
+      })
+      .from(visits)
+      .where(eq(visits.id, id))
+      .for('update');
+    return visit;
+  }
+
+  async setStage({ visitId, stage, enteredAt, enteredBy }: StageChange): Promise<void> {
+    await this.database.executor
+      .update(visits)
+      .set({ stage, updatedAt: enteredAt, updatedBy: enteredBy })
+      .where(eq(visits.id, visitId));
   }
 
   findByPatientAndDate(patientId: string, visitDate: string): Promise<Visit | undefined> {

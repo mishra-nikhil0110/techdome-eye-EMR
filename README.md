@@ -43,7 +43,7 @@ CI runs the same checks on every push to `main` and every pull request.
 
 1. **API on Render:** New > Blueprint, pick this repository. `render.yaml` holds the settings and asks for `DATABASE_URL` (Neon). Migrations run at every start.
 2. **Web on Vercel:** import this repository, set Root Directory to `apps/web`, and set `API_ORIGIN` to the Render URL without a trailing slash.
-3. **Seed production once:** run `pnpm db:setup` locally with `DATABASE_URL` and `SEED_USER_PASSWORD` set to the production values in the shell.
+3. **Seed production once:** run `pnpm db:setup` locally with `DATABASE_URL` and `SEED_USER_PASSWORD` set to the production values in the shell. Until this is done, every sign-in gets 401. Running it again resets the password of the seeded users.
 
 `API_ORIGIN` is read at build time, so redeploy the web app after changing it. Both hosts redeploy on every push to `main`.
 

@@ -4,14 +4,14 @@ One shared patient and visit record, used by six role consoles. The brief's 30-s
 
 ## Stack
 
-| Part      | Choice                                   | Why                                                                          |
-| --------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
-| API       | NestJS 11 on Render                      | Headless API with built-in dependency injection, guards and pipes            |
-| Web       | Next.js on Vercel, UI only               | Proxies `/api` to the API, so cookies stay first-party and no CORS is needed |
-| Database  | Neon Postgres with Drizzle               | Transactions, row locks and partial unique indexes                           |
-| Cache     | Upstash Redis behind a `Cache` interface | Shared by all instances, falls back to the database                          |
-| Contracts | Zod in `packages/shared`                 | One definition for API validation and web types                              |
-| Tests     | Jest                                     | Concurrency tests run on a real Postgres test branch                         |
+| Part      | Choice                                      | Why                                                                          |
+| --------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
+| API       | NestJS 11 on Render                         | Headless API with built-in dependency injection, guards and pipes            |
+| Web       | Next.js on Vercel, UI only                  | Proxies `/api` to the API, so cookies stay first-party and no CORS is needed |
+| Database  | Neon Postgres with Drizzle                  | Transactions, row locks and partial unique indexes                           |
+| Cache     | In memory, behind a `MasterCache` interface | One API instance needs no shared cache. Redis can replace it later           |
+| Contracts | Zod in `packages/shared`                    | One definition for API validation and web types                              |
+| Tests     | Jest                                        | Concurrency tests run on a real Postgres test branch                         |
 
 ## Architecture
 

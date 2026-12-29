@@ -88,3 +88,6 @@ function addMonths(date: string, months: number): string {
 const toUtc = (date: string): Date => new Date(`${date}T00:00:00.000Z`);
 const toIsoDate = (date: Date): string => date.toISOString().slice(0, 10);
 const twoDigits = (year: number): string => String(year % 100).padStart(2, '0');
+
+export const hospitalInstant = (date: string, time: string): Date =>
+  new Date(`${date}T${time}:00+05:30`);

@@ -22,7 +22,17 @@ export interface VisitCreation {
   readonly createdBy: string;
 }
 
+export interface LockedVisit {
+  readonly id: string;
+  readonly patientId: string;
+  readonly visitDate: string;
+  readonly stage: QueueStage;
+  readonly signedAt: Date | null;
+}
+
 export interface VisitRepository {
+  lock(id: string): Promise<LockedVisit | undefined>;
+  setStage(change: StageChange): Promise<void>;
   createIfAbsent(visit: NewVisit): Promise<string | undefined>;
   findByPatientAndDate(patientId: string, visitDate: string): Promise<Visit | undefined>;
   findById(id: string): Promise<Visit | undefined>;

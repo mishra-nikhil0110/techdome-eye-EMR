@@ -6,6 +6,8 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { ErrorNotice } from '@/components/error-notice';
 import { formatTime, formatWait, minutesBetween } from '@/lib/format';
+import { SESSION_KEY, fetchSession } from '@/features/session/session-api';
+import { visitPathFor } from '@/features/shell/navigation';
 import { fetchQueue } from './queue-api';
 import { STAGE_LABELS } from './stages';
 
@@ -67,10 +69,14 @@ function QueueLane({ stage, asOf, entries }: QueueLaneProps) {
 }
 
 function QueueCard({ entry, asOf }: Readonly<{ entry: QueueEntry; asOf: string }>) {
+  const session = useQuery({ queryKey: SESSION_KEY, queryFn: fetchSession, staleTime: 60_000 });
   const isDone = entry.stage === 'DONE';
   const wait = formatWait(minutesBetween(entry.stageEnteredAt, asOf));
   return (
-    <Link href={`/visits/${entry.visitId}`} className="block px-4 py-3 hover:bg-accent-soft">
+    <Link
+      href={visitPathFor(session.data?.role, entry.visitId)}
+      className="block px-4 py-3 hover:bg-accent-soft"
+    >
       <span className="block font-medium">{entry.patientName}</span>
       <span className="block text-sm text-muted">{entry.uhid}</span>
       <span className="block text-sm text-muted">{entry.doctorName}</span>

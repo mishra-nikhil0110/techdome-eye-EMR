@@ -36,7 +36,10 @@ export async function seedDatabase(
 
 async function seedUsers(db: Executor, data: SeedData, passwordHash: string): Promise<void> {
   const rows = data.users.map((user) => ({ ...user, passwordHash }));
-  await db.insert(users).values(rows).onConflictDoNothing();
+  await db
+    .insert(users)
+    .values(rows)
+    .onConflictDoUpdate({ target: users.username, set: { passwordHash } });
 }
 
 async function seedClinicalMasters(db: Executor, data: SeedData): Promise<void> {

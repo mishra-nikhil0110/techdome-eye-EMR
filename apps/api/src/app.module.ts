@@ -5,6 +5,8 @@ import { CommonModule } from './common/common.module';
 import { ConfigModule } from './config/config.module';
 import { DatabaseModule } from './database/database.module';
 import { HealthModule } from './health/health.module';
+import { MastersModule } from './masters/masters.module';
+import { OptometryModule } from './optometry/optometry.module';
 import { PatientsModule } from './patients/patients.module';
 import { StaffModule } from './staff/staff.module';
 import { VisitsModule } from './visits/visits.module';
@@ -20,6 +22,8 @@ import { VisitsModule } from './visits/visits.module';
     StaffModule,
     PatientsModule,
     VisitsModule,
+    MastersModule,
+    OptometryModule,
   ],
 })
 export class AppModule {}

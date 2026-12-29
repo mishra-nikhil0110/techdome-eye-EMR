@@ -1,0 +1,97 @@
+'use client';
+
+import type { NamedItem } from '@eye-emr/shared';
+import { useId } from 'react';
+import type { MasterSearcher } from '@/features/masters/master-api';
+import { useTypeAhead } from './use-type-ahead';
+
+interface TypeAheadProps<T extends NamedItem> {
+  readonly label: string;
+  readonly searchKey: string;
+  readonly search: MasterSearcher<T>;
+  readonly onPick: (item: T) => void;
+  readonly placeholder?: string;
+}
+
+export function TypeAhead<T extends NamedItem>(props: Readonly<TypeAheadProps<T>>) {
+  const { label, placeholder, ...options } = props;
+  const id = useId();
+  const list = useTypeAhead(options);
+  const hasActiveItem = list.isOpen && list.items.length > 0;
+  return (
+    <div className="relative">
+      <label htmlFor={id} className="mb-1 block font-medium">
+        {label}
+      </label>
+      <input
+        id={id}
+        role="combobox"
+        aria-expanded={list.isOpen}
+        aria-controls={`${id}-list`}
+        aria-activedescendant={hasActiveItem ? `${id}-${String(list.highlighted)}` : undefined}
+        autoComplete="off"
+        placeholder={placeholder}
+        value={list.text}
+        className="min-h-10 w-full rounded-md border border-control bg-surface px-3"
+        onChange={(event) => {
+          list.change(event.target.value);
+        }}
+        onFocus={() => {
+          list.setIsOpen(true);
+        }}
+        onBlur={() => {
+          list.setIsOpen(false);
+        }}
+        onKeyDown={list.handleKey}
+      />
+      {list.isOpen && (
+        <Suggestions
+          id={id}
+          items={list.items}
+          highlighted={list.highlighted}
+          emptyText={list.emptyText}
+          onPick={list.pick}
+        />
+      )}
+    </div>
+  );
+}
+
+interface SuggestionsProps<T extends NamedItem> {
+  readonly id: string;
+  readonly items: readonly T[];
+  readonly highlighted: number;
+  readonly emptyText: string | undefined;
+  readonly onPick: (item: T) => void;
+}
+
+function Suggestions<T extends NamedItem>(props: SuggestionsProps<T>) {
+  const { id, items, highlighted, emptyText: message, onPick } = props;
+  if (items.length === 0 && !message) {
+    return null;
+  }
+  return (
+    <ul
+      id={`${id}-list`}
+      role="listbox"
+      className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-md border border-control bg-surface py-1 shadow-lg"
+    >
+      {items.length === 0 && <li className="px-3 py-2 text-muted">{message}</li>}
+      {items.map((item, index) => (
+        <li
+          key={item.id}
+          id={`${id}-${String(index)}`}
+          role="option"
+          aria-selected={index === highlighted}
+          className="flex min-h-9 cursor-pointer items-center px-3 hover:bg-accent-soft aria-selected:bg-accent-soft"
+          onMouseDown={(event) => {
+            event.preventDefault();
+            onPick(item);
+          }}
+        >
+          {item.name}
+        </li>
+      ))}
+    </ul>
+  );
+}

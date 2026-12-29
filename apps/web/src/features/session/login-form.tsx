@@ -8,9 +8,11 @@ import { ErrorNotice } from '@/components/error-notice';
 import { TextField } from '@/components/text-field';
 import { homePathFor } from '@/features/shell/navigation';
 import { fieldErrorsOf, readText } from '@/lib/form-data';
+import { useHydrated } from '@/lib/use-hydrated';
 import { SESSION_KEY, signIn } from './session-api';
 
 export function LoginForm() {
+  const isHydrated = useHydrated();
   const router = useRouter();
   const queryClient = useQueryClient();
   const login = useMutation({
@@ -31,7 +33,7 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8 max-w-sm space-y-5">
+    <form method="post" onSubmit={submit} noValidate className="mt-8 max-w-sm space-y-5">
       <TextField
         label="Username"
         name="username"
@@ -47,7 +49,7 @@ export function LoginForm() {
         error={fields.password}
       />
       {!hasFieldErrors && <ErrorNotice error={login.error} />}
-      <Button type="submit" disabled={login.isPending} className="min-h-10 w-full">
+      <Button type="submit" disabled={!isHydrated || login.isPending} className="min-h-10 w-full">
         {login.isPending ? 'Signing in...' : 'Sign in'}
       </Button>
     </form>

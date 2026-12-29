@@ -7,7 +7,8 @@ Base URL in development: `http://localhost:3000/api` (through the web app) or `h
 - **Session:** signing in sets an HttpOnly cookie that lasts 12 hours. Without it, the answer is 401.
 - **Roles:** each endpoint lists its roles. Any other role gets 403. An endpoint with no declared role is closed to everyone.
 - **Validation:** Zod schemas in `packages/shared` check every body and ID. Bad input gets 422 with the fields listed.
-- **Headers:** every response has `Cache-Control: no-store` and an `X-Request-Id`.
+- **Headers:** every response has `Cache-Control: no-store` and an `X-Request-Id`. Master lists also send `X-Cache: HIT` or `MISS` from the server's in-memory cache.
+- **Signed visits:** any clinical write to a signed visit gets 409.
 - **Privacy:** patient names and mobiles never appear in URLs, logs or error text.
 
 Every error has the same shape. `fields` appears only when specific fields are wrong.
@@ -47,6 +48,27 @@ Every error has the same shape. `fields` appears only when specific fields are w
 | `POST /visits`             | Front office                     | Start today's visit               |
 | `GET /queue`               | Any signed-in role               | Today's visits by stage           |
 | `GET /visits/:id/overview` | Any signed-in role               | One visit's journey and allergies |
+
+Optometry, added in step 4:
+
+| Method and path                            | Roles                                   | Purpose                     |
+| ------------------------------------------ | --------------------------------------- | --------------------------- |
+| `GET /masters/complaints?q=`               | Any signed-in role                      | Complaint type-ahead        |
+| `GET /masters/salts?q=`                    | Any signed-in role                      | Allergy type-ahead          |
+| `GET /masters/history-conditions?type=&q=` | Any signed-in role                      | History type-ahead          |
+| `GET /visits/:id/workup`                   | Optometrist, doctor, counselor, billing | The whole workup            |
+| `POST /visits/:id/complaints`              | Optometrist                             | Add a complaint             |
+| `DELETE /visits/:id/complaints/:id`        | Optometrist                             | Remove a complaint          |
+| `PUT /visits/:id/vision`                   | Optometrist                             | Save one vision row         |
+| `PUT /visits/:id/glass-rx`                 | Optometrist                             | Save the glass prescription |
+| `POST /visits/:id/iop`                     | Optometrist                             | Add an eye pressure reading |
+| `DELETE /visits/:id/iop/:id`               | Optometrist                             | Remove a reading            |
+| `POST /visits/:id/send-to-doctor`          | Optometrist                             | Hand the visit over         |
+| `POST /patients/:id/allergies`             | Optometrist, doctor                     | Add an allergy              |
+| `DELETE /patients/:id/allergies/:id`       | Optometrist, doctor                     | Remove an allergy           |
+| `PUT /patients/:id/no-known-allergies`     | Optometrist, doctor                     | Set or clear NKDA           |
+| `POST /patients/:id/history`               | Optometrist, doctor                     | Add a history entry         |
+| `DELETE /patients/:id/history/:id`         | Optometrist, doctor                     | Remove a history entry      |
 
 ### `GET /health`
 
@@ -106,6 +128,23 @@ Returns `{ "asOf", "entries": [{ "visitId", "patientName", "uhid", "doctorName",
 
 Returns the patient, the visit, who registered it and when, `allergies`, `noKnownDrugAllergies` and `journey`, a list of `{ stage, enteredAt, enteredBy }`.
 
+### Master lists
+
+Return up to 20 `{ "id", "name" }`, names that start with the text first. Complaints add `eyeRelated` and `isDefault`; with no text, only the default complaints are returned. History needs `type`: `OCULAR`, `SYSTEMIC` or `FAMILY`.
+
+### Workup writes
+
+Adding, removing and sending return 204. Saving vision or glass Rx returns the new `{ "version" }`.
+
+- **Complaint:** `{ "complaintId", "site": "RE", "duration": { "value": 6, "unit": "M" } }`. The server works out the start date. `site` is required for eye-related complaints and refused for others (422). A duplicate gets 409.
+- **Allergy:** `{ "saltId", "reaction"? }`. Adding one clears NKDA. Setting NKDA while an allergy is recorded gets 409.
+- **History:** `{ "type", "condition", "relation"? }`. `relation` is required for `FAMILY` only.
+- **Vision:** `{ "kind": "BCVA", "distanceRe", "distanceLe", "nearRe", "nearLe", "version" }`, one row per kind.
+- **Glass Rx:** `{ "re": { "sph", "cyl", "axis", "add", "nearSph", "nearCyl", "nearAxis" }, "le": {...}, "version" }`. Powers go in steps of 0.25. A `near` value is an override; `null` means AUTO. Unusual values are saved and flagged on screen.
+- **Eye pressure:** `{ "time": "09:30", "method": "NCT", "re", "le", "cctRe", "cctLe" }`. The workup returns `correctedRe` and `correctedLe`.
+
+`version` starts at 0. Sending an old one gets 409, so two people cannot silently overwrite each other.
+
 ## What each step added
 
 - **0, plan:** `PLAN.md` with the stack, ERD, integrity rules, endpoints and cuts.
@@ -115,10 +154,11 @@ Returns the patient, the visit, who registered it and when, `allergies`, `noKnow
 - **1d, interface:** our own design, sign-in page, navigation by role, and a message when a role opens another console.
 - **2, calculation rules:** near prescription, corrected IOP, dates, working days, financial year, discounts, advance use, payment checks and search order, in `packages/shared/src/domain`.
 - **3, front office:** registration with duplicate warning, one visit a day, live queue, visit overview, and an audit row for each write.
+- **4, optometrist:** complaints, history and allergies, vision, glass Rx and eye pressure with auto-save, hand-over to the doctor, and the master-data cache.
 
 ## Not done yet
 
-- The master-data cache with `X-Cache` moves from step 2 to step 4, where it is first used.
+- "Add as new" in the complaint search comes with the admin console in step 8.
 - The overview shows the journey only. Cards for each stage come with their consoles.
-- Clicking a patient in the queue opens the overview for every role until the consoles exist.
+- Clicking a patient in the queue opens the overview, except for the optometrist, until the other consoles exist.
 - Nothing is deployed yet.

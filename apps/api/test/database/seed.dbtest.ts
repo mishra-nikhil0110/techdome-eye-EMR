@@ -68,6 +68,12 @@ describe('schema and seed', () => {
     expect(rate?.ratePaise).toBe(270_000);
   });
 
+  it('sets the new password when seeded again', async () => {
+    await seedDatabase(connection.db, loadSeed(), 'new-hash');
+    const rows = await connection.db.select({ hash: schema.users.passwordHash }).from(schema.users);
+    expect(new Set(rows.map((row) => row.hash))).toEqual(new Set(['new-hash']));
+  });
+
   it('holds the complaints the evaluator searches for', async () => {
     const rows = await connection.db
       .select({ name: schema.complaints.name })
