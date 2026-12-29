@@ -1,6 +1,7 @@
 export const MASTER_CACHE = Symbol('MASTER_CACHE');
 
-export type MasterList = 'complaints' | 'salts' | 'historyConditions';
+export type MasterList =
+  'complaints' | 'salts' | 'historyConditions' | 'diagnoses' | 'medicines' | 'services';
 export type CacheStatus = 'HIT' | 'MISS';
 
 export interface CachedRead<T> {

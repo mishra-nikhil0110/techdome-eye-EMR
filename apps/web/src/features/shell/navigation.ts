@@ -47,7 +47,10 @@ export const findSection = (pathname: string): NavigationItem | undefined =>
 export const canOpen = (role: Role, pathname: string): boolean =>
   findSection(pathname)?.roles.includes(role) ?? true;
 
-const VISIT_CONSOLES: Readonly<Partial<Record<Role, string>>> = { OPTOMETRIST: '/optometrist' };
+const VISIT_CONSOLES: Readonly<Partial<Record<Role, string>>> = {
+  OPTOMETRIST: '/optometrist',
+  DOCTOR: '/doctor',
+};
 
 export const visitPathFor = (role: Role | undefined, visitId: string): string =>
   `${(role && VISIT_CONSOLES[role]) ?? '/visits'}/${visitId}`;

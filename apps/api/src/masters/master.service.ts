@@ -1,6 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { rankByName } from '@eye-emr/shared';
-import type { ClinicalItem, HistorySearch, NamedItem } from '@eye-emr/shared';
+import { rankByName, rankByText } from '@eye-emr/shared';
+import type {
+  ClinicalItem,
+  DiagnosisItem,
+  Eye,
+  HistorySearch,
+  MedicineItem,
+  NamedItem,
+  ServiceItem,
+  ServiceSearch,
+} from '@eye-emr/shared';
 import { AppError } from '../common/errors/app-error';
 import { MASTER_CACHE } from './master-cache';
 import type { CachedRead, MasterCache } from './master-cache';
@@ -18,8 +27,7 @@ export class MasterService {
 
   async searchComplaints(query: string): Promise<CachedRead<readonly ClinicalItem[]>> {
     const { value, status } = await this.readComplaints();
-    const items = query ? value : value.filter((item) => item.isDefault);
-    return { value: rankByName(items, query).slice(0, RESULT_LIMIT), status };
+    return { value: rankByName(startingItems(value, query), query).slice(0, RESULT_LIMIT), status };
   }
 
   async searchSalts(query: string): Promise<CachedRead<readonly NamedItem[]>> {
@@ -33,6 +41,57 @@ export class MasterService {
     );
     const items = value.filter((item) => item.type === type);
     return { value: rankByName(items, q).slice(0, RESULT_LIMIT), status };
+  }
+
+  async searchDiagnoses(query: string): Promise<CachedRead<readonly DiagnosisItem[]>> {
+    const { value, status } = await this.readDiagnoses();
+    const items = rankByText(startingItems(value, query), query, (item) => [
+      item.name,
+      item.icdCode,
+    ]);
+    return { value: items.slice(0, RESULT_LIMIT), status };
+  }
+
+  async searchMedicines(query: string): Promise<CachedRead<readonly MedicineItem[]>> {
+    const { value, status } = await this.readMedicines();
+    const items = rankByText(startingItems(value, query), query, (item) => [
+      item.name,
+      ...item.salts,
+    ]);
+    return { value: items.slice(0, RESULT_LIMIT), status };
+  }
+
+  async searchServices(search: ServiceSearch): Promise<CachedRead<readonly ServiceItem[]>> {
+    const { q, category } = search;
+    const { value, status } = await this.readServices();
+    const inCategory = value.filter((item) => !category || item.category === category);
+    const items = rankByText(startingItems(inCategory, q), q, (item) => [
+      item.name,
+      item.code,
+      item.department,
+      item.category,
+    ]);
+    return { value: items.slice(0, RESULT_LIMIT), status };
+  }
+
+  async requireDiagnosis(id: string, eye: Eye | undefined): Promise<DiagnosisItem> {
+    const { value } = await this.readDiagnoses();
+    return withValidEye(requireItem(value, id, 'diagnosisId'), eye);
+  }
+
+  async requireMedicine(id: string, eye: Eye | undefined): Promise<MedicineItem> {
+    const { value } = await this.readMedicines();
+    return withValidEye(requireItem(value, id, 'medicineId'), eye);
+  }
+
+  async requireService(
+    id: string,
+    category: ServiceItem['category'],
+    eye: Eye | undefined,
+  ): Promise<ServiceItem> {
+    const { value } = await this.readServices();
+    const items = value.filter((item) => item.category === category);
+    return withValidEye(requireItem(items, id, 'serviceId'), eye);
   }
 
   async requireComplaint(id: string): Promise<ClinicalItem> {
@@ -49,9 +108,33 @@ export class MasterService {
     return this.cache.read('complaints', () => this.masters.listComplaints());
   }
 
+  private readDiagnoses(): Promise<CachedRead<DiagnosisItem[]>> {
+    return this.cache.read('diagnoses', () => this.masters.listDiagnoses());
+  }
+
+  private readMedicines(): Promise<CachedRead<MedicineItem[]>> {
+    return this.cache.read('medicines', () => this.masters.listMedicines());
+  }
+
+  private readServices(): Promise<CachedRead<ServiceItem[]>> {
+    return this.cache.read('services', () => this.masters.listServices());
+  }
+
   private readSalts(): Promise<CachedRead<NamedItem[]>> {
     return this.cache.read('salts', () => this.masters.listSalts());
   }
+}
+
+const startingItems = <T extends ClinicalItem>(items: readonly T[], query: string): readonly T[] =>
+  query ? items : items.filter((item) => item.isDefault);
+
+function withValidEye<T extends ClinicalItem>(item: T, eye: Eye | undefined): T {
+  if (item.eyeRelated !== (eye !== undefined)) {
+    throw new AppError('VALIDATION_FAILED', 'Check the highlighted fields', {
+      eye: item.eyeRelated ? 'Choose the eye' : `${item.name} does not take an eye`,
+    });
+  }
+  return item;
 }
 
 function requireItem<T extends NamedItem>(items: readonly T[], id: string, field: string): T {

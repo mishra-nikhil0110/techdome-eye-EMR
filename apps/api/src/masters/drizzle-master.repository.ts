@@ -1,8 +1,24 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { ClinicalItem, NamedItem } from '@eye-emr/shared';
-import { eq } from 'drizzle-orm';
+import type {
+  BedCategory,
+  ClinicalItem,
+  DiagnosisItem,
+  MedicineItem,
+  NamedItem,
+  ServiceItem,
+} from '@eye-emr/shared';
+import { eq, sql } from 'drizzle-orm';
 import { DatabaseContext } from '../database/database-context';
-import { complaints, historyConditions, salts } from '../database/schema';
+import {
+  complaints,
+  diagnoses,
+  historyConditions,
+  medicines,
+  medicineSalts,
+  rateListItems,
+  salts,
+  services,
+} from '../database/schema';
 import type { HistoryCondition, MasterRepository } from './master.repository';
 
 @Injectable()
@@ -27,5 +43,57 @@ export class DrizzleMasterRepository implements MasterRepository {
 
   listHistoryConditions(): Promise<HistoryCondition[]> {
     return this.database.executor.select().from(historyConditions);
+  }
+
+  listDiagnoses(): Promise<DiagnosisItem[]> {
+    return this.database.executor
+      .select({
+        id: diagnoses.id,
+        name: diagnoses.name,
+        eyeRelated: diagnoses.eyeRelated,
+        isDefault: diagnoses.isDefault,
+        icdCode: diagnoses.icdCode,
+      })
+      .from(diagnoses)
+      .where(eq(diagnoses.isActive, true));
+  }
+
+  listMedicines(): Promise<MedicineItem[]> {
+    return this.database.executor
+      .select({
+        id: medicines.id,
+        name: medicines.name,
+        eyeRelated: medicines.eyeRelated,
+        isDefault: medicines.isDefault,
+        defaultDose: medicines.defaultDose,
+        defaultFrequency: medicines.defaultFrequency,
+        defaultDays: medicines.defaultDays,
+        salts: sql<string[]>`json_agg(${salts.name} order by ${salts.name})`,
+      })
+      .from(medicines)
+      .innerJoin(medicineSalts, eq(medicineSalts.medicineId, medicines.id))
+      .innerJoin(salts, eq(salts.id, medicineSalts.saltId))
+      .where(eq(medicines.isActive, true))
+      .groupBy(medicines.id);
+  }
+
+  listServices(): Promise<ServiceItem[]> {
+    return this.database.executor
+      .select({
+        id: services.id,
+        name: services.name,
+        eyeRelated: services.eyeRelated,
+        isDefault: services.isDefault,
+        code: services.code,
+        department: services.department,
+        category: services.category,
+        ratesPaise: sql<
+          Record<BedCategory, number>
+        >`json_object_agg(${rateListItems.bedCategory}, ${rateListItems.ratePaise})`,
+      })
+      .from(services)
+      .innerJoin(rateListItems, eq(rateListItems.serviceId, services.id))
+      .where(eq(services.isActive, true))
+      .groupBy(services.id);
   }
 }

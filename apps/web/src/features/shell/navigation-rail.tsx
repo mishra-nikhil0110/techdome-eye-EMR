@@ -15,7 +15,7 @@ interface NavigationRailProps {
 export function NavigationRail({ user, pathname }: NavigationRailProps) {
   const current = findSection(pathname);
   return (
-    <header className="sticky top-0 flex h-screen flex-col bg-accent px-3 py-6 text-white">
+    <header className="sticky top-0 flex h-screen flex-col bg-accent px-3 py-6 text-white print:hidden">
       <p className="px-3 leading-tight font-semibold">Techdome Eye EMR</p>
       <nav aria-label="Consoles" className="mt-8 flex flex-col gap-1">
         {navigationFor(user.role).map((item) => (

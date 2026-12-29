@@ -11,10 +11,12 @@ interface TypeAheadProps<T extends NamedItem> {
   readonly search: MasterSearcher<T>;
   readonly onPick: (item: T) => void;
   readonly placeholder?: string;
+  readonly autoFocus?: boolean;
+  readonly describe?: (item: T) => string;
 }
 
 export function TypeAhead<T extends NamedItem>(props: Readonly<TypeAheadProps<T>>) {
-  const { label, placeholder, ...options } = props;
+  const { label, placeholder, autoFocus, describe, ...options } = props;
   const id = useId();
   const list = useTypeAhead(options);
   const hasActiveItem = list.isOpen && list.items.length > 0;
@@ -30,6 +32,7 @@ export function TypeAhead<T extends NamedItem>(props: Readonly<TypeAheadProps<T>
         aria-controls={`${id}-list`}
         aria-activedescendant={hasActiveItem ? `${id}-${String(list.highlighted)}` : undefined}
         autoComplete="off"
+        autoFocus={autoFocus}
         placeholder={placeholder}
         value={list.text}
         className="min-h-10 w-full rounded-md border border-control bg-surface px-3"
@@ -51,6 +54,7 @@ export function TypeAhead<T extends NamedItem>(props: Readonly<TypeAheadProps<T>
           highlighted={list.highlighted}
           emptyText={list.emptyText}
           onPick={list.pick}
+          {...(describe && { describe })}
         />
       )}
     </div>
@@ -63,10 +67,11 @@ interface SuggestionsProps<T extends NamedItem> {
   readonly highlighted: number;
   readonly emptyText: string | undefined;
   readonly onPick: (item: T) => void;
+  readonly describe?: (item: T) => string;
 }
 
 function Suggestions<T extends NamedItem>(props: SuggestionsProps<T>) {
-  const { id, items, highlighted, emptyText: message, onPick } = props;
+  const { id, items, highlighted, emptyText: message, onPick, describe } = props;
   if (items.length === 0 && !message) {
     return null;
   }
@@ -83,13 +88,14 @@ function Suggestions<T extends NamedItem>(props: SuggestionsProps<T>) {
           id={`${id}-${String(index)}`}
           role="option"
           aria-selected={index === highlighted}
-          className="flex min-h-9 cursor-pointer items-center px-3 hover:bg-accent-soft aria-selected:bg-accent-soft"
+          className="flex min-h-9 cursor-pointer items-center justify-between gap-4 px-3 hover:bg-accent-soft aria-selected:bg-accent-soft"
           onMouseDown={(event) => {
             event.preventDefault();
             onPick(item);
           }}
         >
           {item.name}
+          {describe && <span className="text-sm text-muted">{describe(item)}</span>}
         </li>
       ))}
     </ul>

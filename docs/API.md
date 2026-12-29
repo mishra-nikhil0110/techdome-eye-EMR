@@ -70,6 +70,26 @@ Optometry, added in step 4:
 | `POST /patients/:id/history`               | Optometrist, doctor                     | Add a history entry         |
 | `DELETE /patients/:id/history/:id`         | Optometrist, doctor                     | Remove a history entry      |
 
+Doctor, added in step 5:
+
+| Method and path                                  | Roles                                   | Purpose                                      |
+| ------------------------------------------------ | --------------------------------------- | -------------------------------------------- |
+| `GET /masters/diagnoses?q=`                      | Any signed-in role                      | Search by name or ICD code                   |
+| `GET /masters/medicines?q=`                      | Any signed-in role                      | Search by name or salt                       |
+| `GET /masters/services?q=&category=`             | Any signed-in role                      | Search by name, code, department or category |
+| `GET /visits/:id/consultation`                   | Optometrist, doctor, counselor, billing | The doctor's whole record                    |
+| `POST /visits/:id/diagnoses`                     | Doctor                                  | Add a diagnosis                              |
+| `DELETE /visits/:id/diagnoses/:id`               | Doctor                                  | Remove a diagnosis                           |
+| `POST /visits/:id/medicines`                     | Doctor                                  | Add or replace a medicine                    |
+| `PUT /visits/:id/medicines/:id/allergy-override` | Doctor                                  | Override an allergy clash                    |
+| `DELETE /visits/:id/medicines/:id`               | Doctor                                  | Remove a medicine                            |
+| `POST /visits/:id/orders`                        | Doctor                                  | Order an investigation                       |
+| `DELETE /visits/:id/orders/:id`                  | Doctor                                  | Remove an order                              |
+| `PUT /visits/:id/surgery-advice`                 | Doctor                                  | Set the advised surgery                      |
+| `DELETE /visits/:id/surgery-advice`              | Doctor                                  | Remove the advice                            |
+| `PUT /visits/:id/review`                         | Doctor                                  | Set the review date                          |
+| `POST /visits/:id/sign`                          | Doctor                                  | Sign, lock and route the visit               |
+
 ### `GET /health`
 
 Returns `{ "status": "ok", "time": "2026-12-29T11:55:00.578Z" }`. It does not check the database.
@@ -145,6 +165,19 @@ Adding, removing and sending return 204. Saving vision or glass Rx returns the n
 
 `version` starts at 0. Sending an old one gets 409, so two people cannot silently overwrite each other.
 
+### Consultation writes
+
+All return 204. An item needs `eye` (`RE`, `LE` or `BE`) if it is eye-related, and refuses it otherwise (422). A duplicate gets 409.
+
+- **Diagnosis:** `{ "diagnosisId", "eye"? }`. The first one is primary. If it is removed, the next one becomes primary.
+- **Medicine:** `{ "medicineId", "eye"?, "dose", "frequency", "days", "replacesId"? }`. With `replacesId`, the old medicine is removed in the same transaction.
+- **Allergy clash:** the server compares the medicine's salts with the patient's allergies. The consultation returns `clashingSalts` and `isBlocking` for each medicine.
+- **Override:** `{ "reason" }`, at least 3 characters. An allergy recorded after the override blocks again.
+- **Order:** `{ "serviceId", "eye"? }`, investigations only.
+- **Surgery advice:** `{ "packageServiceId", "eye", "priority", "counselorNote"? }`, packages only. One per visit.
+- **Review:** `{ "value": 1, "unit": "M" }`. The server works out the date. One week is used if nothing is set.
+- **Sign:** no body. Gets 409 if a clash is blocking, if the optometrist has not sent the patient, or if the visit is already signed. The patient goes to the counselor if surgery is advised, otherwise to billing.
+
 ## What each step added
 
 - **0, plan:** `PLAN.md` with the stack, ERD, integrity rules, endpoints and cuts.
@@ -155,10 +188,11 @@ Adding, removing and sending return 204. Saving vision or glass Rx returns the n
 - **2, calculation rules:** near prescription, corrected IOP, dates, working days, financial year, discounts, advance use, payment checks and search order, in `packages/shared/src/domain`.
 - **3, front office:** registration with duplicate warning, one visit a day, live queue, visit overview, and an audit row for each write.
 - **4, optometrist:** complaints, history and allergies, vision, glass Rx and eye pressure with auto-save, hand-over to the doctor, and the master-data cache.
+- **5, doctor:** diagnosis, medicines with the allergy block, investigations, surgery advice, review date, sign and lock, and a printable prescription.
 
 ## Not done yet
 
 - "Add as new" in the complaint search comes with the admin console in step 8.
 - The overview shows the journey only. Cards for each stage come with their consoles.
-- Clicking a patient in the queue opens the overview, except for the optometrist, until the other consoles exist.
+- Clicking a patient in the queue opens the overview, except for the optometrist and doctor, until the other consoles exist.
 - Nothing is deployed yet.

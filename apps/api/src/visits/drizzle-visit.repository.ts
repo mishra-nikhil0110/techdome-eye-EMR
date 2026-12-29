@@ -7,8 +7,10 @@ import { patients, users, visits, visitStageEvents } from '../database/schema';
 import type {
   LockedVisit,
   NewVisit,
+  ReviewPlan,
   StageChange,
   VisitCreation,
+  VisitOutcome,
   VisitRepository,
 } from './visit.repository';
 
@@ -44,6 +46,43 @@ export class DrizzleVisitRepository implements VisitRepository {
     await this.database.executor
       .update(visits)
       .set({ stage, updatedAt: enteredAt, updatedBy: enteredBy })
+      .where(eq(visits.id, visitId));
+  }
+
+  async findOutcome(id: string): Promise<VisitOutcome | undefined> {
+    const [row] = await this.database.executor
+      .select({
+        value: visits.reviewValue,
+        unit: visits.reviewUnit,
+        date: visits.reviewDate,
+        signedAt: visits.signedAt,
+        signedBy: users.displayName,
+      })
+      .from(visits)
+      .leftJoin(users, eq(users.id, visits.signedBy))
+      .where(eq(visits.id, id));
+    return row && toOutcome(row);
+  }
+
+  async saveReview(id: string, review: ReviewPlan, authorId: string, at: Date): Promise<void> {
+    await this.database.executor
+      .update(visits)
+      .set({ ...toReviewValues(review), updatedAt: at, updatedBy: authorId })
+      .where(eq(visits.id, id));
+  }
+
+  async sign(change: StageChange, review: ReviewPlan): Promise<void> {
+    const { visitId, stage, enteredAt, enteredBy } = change;
+    await this.database.executor
+      .update(visits)
+      .set({
+        ...toReviewValues(review),
+        stage,
+        signedAt: enteredAt,
+        signedBy: enteredBy,
+        updatedAt: enteredAt,
+        updatedBy: enteredBy,
+      })
       .where(eq(visits.id, visitId));
   }
 
@@ -130,3 +169,22 @@ export class DrizzleVisitRepository implements VisitRepository {
     return row && { ...row, signedAt: row.signedAt?.toISOString() ?? null };
   }
 }
+
+interface OutcomeRow {
+  readonly value: number | null;
+  readonly unit: ReviewPlan['unit'] | null;
+  readonly date: string | null;
+  readonly signedAt: Date | null;
+  readonly signedBy: string | null;
+}
+
+const toOutcome = ({ value, unit, date, signedAt, signedBy }: OutcomeRow): VisitOutcome => ({
+  review: value && unit && date ? { value, unit, date } : undefined,
+  signature: signedAt && signedBy ? { signedAt: signedAt.toISOString(), signedBy } : null,
+});
+
+const toReviewValues = ({ value, unit, date }: ReviewPlan) => ({
+  reviewValue: value,
+  reviewUnit: unit,
+  reviewDate: date,
+});

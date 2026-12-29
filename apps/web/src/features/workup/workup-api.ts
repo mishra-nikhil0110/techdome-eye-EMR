@@ -16,10 +16,11 @@ const visitPath = (visitId: string, path: string): string =>
 
 const workupKey = (visitId: string) => ['workup', visitId] as const;
 
-export const useWorkup = (visitId: string) =>
+export const useWorkup = (visitId: string, refetchInterval: number | false = false) =>
   useQuery({
     queryKey: workupKey(visitId),
     queryFn: ({ signal }) => requestJson(visitPath(visitId, 'workup'), workupSchema, { signal }),
+    refetchInterval,
   });
 
 export function useRefreshWorkup(visitId: string): () => Promise<void> {

@@ -19,6 +19,6 @@ import { VisitService } from './visit.service';
     OverviewService,
     { provide: VISIT_REPOSITORY, useClass: DrizzleVisitRepository },
   ],
-  exports: [VisitService, ClinicalVisitService],
+  exports: [VisitService, ClinicalVisitService, VISIT_REPOSITORY],
 })
 export class VisitsModule {}

@@ -1,11 +1,28 @@
-import { clinicalItemSchema, namedItemSchema } from '@eye-emr/shared';
-import type { ClinicalItem, HistorySearch, NamedItem } from '@eye-emr/shared';
+import {
+  clinicalItemSchema,
+  diagnosisItemSchema,
+  formatPaise,
+  medicineItemSchema,
+  namedItemSchema,
+  serviceItemSchema,
+} from '@eye-emr/shared';
+import type {
+  ClinicalItem,
+  DiagnosisItem,
+  HistorySearch,
+  MedicineItem,
+  NamedItem,
+  ServiceItem,
+} from '@eye-emr/shared';
 import { requestJson } from '@/lib/api-client';
 
 export type MasterSearcher<T> = (query: string, signal: AbortSignal) => Promise<T[]>;
 
 const withQuery = (path: string, params: Record<string, string>): string =>
   `${path}?${new URLSearchParams(params).toString()}`;
+
+export const describeService = (service: ServiceItem): string =>
+  `${service.department}, ${formatPaise(service.ratesPaise.GENERAL)}`;
 
 export const searchComplaints: MasterSearcher<ClinicalItem> = (q, signal) =>
   requestJson(withQuery('/masters/complaints', { q }), clinicalItemSchema.array(), { signal });
@@ -17,5 +34,18 @@ export const searchHistory =
   (type: HistorySearch['type']): MasterSearcher<NamedItem> =>
   (q, signal) =>
     requestJson(withQuery('/masters/history-conditions', { q, type }), namedItemSchema.array(), {
+      signal,
+    });
+
+export const searchDiagnoses: MasterSearcher<DiagnosisItem> = (q, signal) =>
+  requestJson(withQuery('/masters/diagnoses', { q }), diagnosisItemSchema.array(), { signal });
+
+export const searchMedicines: MasterSearcher<MedicineItem> = (q, signal) =>
+  requestJson(withQuery('/masters/medicines', { q }), medicineItemSchema.array(), { signal });
+
+export const searchServices =
+  (category: ServiceItem['category']): MasterSearcher<ServiceItem> =>
+  (q, signal) =>
+    requestJson(withQuery('/masters/services', { q, category }), serviceItemSchema.array(), {
       signal,
     });

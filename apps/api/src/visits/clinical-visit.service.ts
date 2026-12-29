@@ -8,7 +8,7 @@ import { AppError } from '../common/errors/app-error';
 import { UNIT_OF_WORK } from '../database/unit-of-work';
 import type { UnitOfWork } from '../database/unit-of-work';
 import { VISIT_REPOSITORY } from './visit.repository';
-import type { LockedVisit, VisitRepository } from './visit.repository';
+import type { LockedVisit, ReviewPlan, VisitRepository } from './visit.repository';
 
 export interface ClinicalChange {
   readonly entity: string;
@@ -42,6 +42,27 @@ export class ClinicalVisitService {
 
   record(change: ClinicalChange, userId: string): Promise<void> {
     return this.audit.record({ ...change, userId, at: this.clock.now() });
+  }
+
+  async sign(
+    visit: LockedVisit,
+    stage: QueueStage,
+    review: ReviewPlan,
+    userId: string,
+  ): Promise<void> {
+    const change = { visitId: visit.id, stage, enteredAt: this.clock.now(), enteredBy: userId };
+    await this.visits.sign(change, review);
+    await this.visits.recordStage(change);
+    await this.record(
+      {
+        entity: 'visit',
+        entityId: visit.id,
+        action: 'SIGN',
+        before: { stage: visit.stage },
+        after: { stage, review },
+      },
+      userId,
+    );
   }
 
   async moveTo(visit: LockedVisit, stage: QueueStage, userId: string): Promise<void> {

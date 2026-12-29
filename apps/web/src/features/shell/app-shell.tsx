@@ -32,9 +32,9 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
   }
   const user = session.data;
   return (
-    <div className="grid min-h-screen grid-cols-[11.5rem_1fr]">
+    <div className="grid min-h-screen grid-cols-[11.5rem_1fr] print:block">
       <NavigationRail user={user} pathname={pathname} />
-      <main className="min-w-0 px-8 py-7">
+      <main className="min-w-0 px-8 py-7 print:p-0">
         {canOpen(user.role, pathname) ? children : <AccessDenied role={user.role} />}
       </main>
     </div>

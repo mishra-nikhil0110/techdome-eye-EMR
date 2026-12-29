@@ -1,4 +1,11 @@
-import type { Overview, QueueEntry, QueueStage, Visit } from '@eye-emr/shared';
+import type {
+  Consultation,
+  Overview,
+  QueueEntry,
+  QueueStage,
+  ReviewInput,
+  Visit,
+} from '@eye-emr/shared';
 
 export const VISIT_REPOSITORY = Symbol('VISIT_REPOSITORY');
 
@@ -30,7 +37,19 @@ export interface LockedVisit {
   readonly signedAt: Date | null;
 }
 
+export interface ReviewPlan extends ReviewInput {
+  readonly date: string;
+}
+
+export interface VisitOutcome {
+  readonly review: ReviewPlan | undefined;
+  readonly signature: Consultation['signature'];
+}
+
 export interface VisitRepository {
+  findOutcome(id: string): Promise<VisitOutcome | undefined>;
+  saveReview(id: string, review: ReviewPlan, authorId: string, at: Date): Promise<void>;
+  sign(change: StageChange, review: ReviewPlan): Promise<void>;
   lock(id: string): Promise<LockedVisit | undefined>;
   setStage(change: StageChange): Promise<void>;
   createIfAbsent(visit: NewVisit): Promise<string | undefined>;
