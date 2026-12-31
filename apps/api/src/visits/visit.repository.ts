@@ -47,6 +47,11 @@ export interface VisitOutcome {
   readonly signature: Consultation['signature'];
 }
 
+export interface QueuePeriod {
+  readonly today: string;
+  readonly unfinishedSince: string;
+}
+
 export interface VisitRepository {
   findOutcome(id: string): Promise<VisitOutcome | undefined>;
   saveReview(id: string, review: ReviewPlan, authorId: string, at: Date): Promise<void>;
@@ -60,5 +65,5 @@ export interface VisitRepository {
   findCreation(id: string): Promise<VisitCreation | undefined>;
   recordStage(change: StageChange): Promise<void>;
   listJourney(id: string): Promise<Overview['journey']>;
-  listQueue(visitDate: string): Promise<QueueEntry[]>;
+  listQueue(period: QueuePeriod): Promise<QueueEntry[]>;
 }

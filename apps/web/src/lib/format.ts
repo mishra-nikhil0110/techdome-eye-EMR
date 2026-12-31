@@ -3,6 +3,7 @@ import type { Patient } from '@eye-emr/shared';
 
 const MINUTE_MS = 60_000;
 const MINUTES_PER_HOUR = 60;
+const HOURS_PER_DAY = 24;
 
 const timeFormatter = new Intl.DateTimeFormat('en-GB', {
   timeZone: HOSPITAL_TIME_ZONE,
@@ -38,5 +39,8 @@ export function formatWait(minutes: number): string {
     return `${String(minutes)} min`;
   }
   const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  if (hours >= HOURS_PER_DAY) {
+    return `${String(Math.floor(hours / HOURS_PER_DAY))} d ${String(hours % HOURS_PER_DAY)} h`;
+  }
   return `${String(hours)} h ${String(minutes % MINUTES_PER_HOUR)} min`;
 }

@@ -12,10 +12,12 @@ import { ConsultationSummary } from '@/features/consultation/consultation-summar
 import { PatientStrip } from '@/features/patient/patient-strip';
 import { useWorkup } from '@/features/workup/workup-api';
 import { WorkupSummary } from '@/features/workup/workup-summary';
-import { formatTime } from '@/lib/format';
+import { formatDate, formatTime } from '@/lib/format';
 import { DiagnosisCard } from './diagnosis-card';
 import { MedicinesCard } from './medicines-card';
+import { NextPatient } from './next-patient';
 import { OrdersCard } from './orders-card';
+import { PatientVisits } from './patient-visits';
 import { ReviewCard } from './review-card';
 import { SurgeryCard } from './surgery-card';
 
@@ -48,7 +50,10 @@ export function DoctorConsole({ visitId }: Readonly<{ visitId: string }>) {
         <SignOff workup={workup.data} consultation={consultation.data} />
       </PatientStrip>
       <div className="grid grid-cols-[18rem_minmax(0,1fr)] items-start gap-8">
-        <WorkupSummary workup={workup.data} />
+        <div className="space-y-5">
+          <WorkupSummary workup={workup.data} />
+          <PatientVisits visit={workup.data.visit} />
+        </div>
         {consultation.data.signature ? (
           <SignedConsultation workup={workup.data} consultation={consultation.data} />
         ) : (
@@ -93,8 +98,8 @@ function SignedConsultation({ workup, consultation }: DoctorVisitProps) {
           {signature && ` at ${formatTime(signature.signedAt)}`}
         </h1>
         <p className="mt-1 text-muted">
-          {workup.patient.firstName} was sent to {surgeryAdvice ? 'the counselor' : 'billing'}. This
-          visit can no longer be changed.
+          Visit on {formatDate(workup.visit.visitDate)}. {workup.patient.firstName} was sent to{' '}
+          {surgeryAdvice ? 'the counselor' : 'billing'}. This visit can no longer be changed.
         </p>
       </div>
       <ConsultationSummary consultation={consultation} />
@@ -117,12 +122,15 @@ function SignOff({ workup, consultation }: DoctorVisitProps) {
   });
   if (consultation.signature) {
     return (
-      <Link
-        href={`/visits/${visitId}/prescription`}
-        className="flex min-h-9 items-center rounded-md bg-accent px-4 font-medium text-white hover:bg-accent-strong"
-      >
-        Print prescription
-      </Link>
+      <>
+        <Link
+          href={`/visits/${visitId}/prescription`}
+          className="flex min-h-9 items-center rounded-md bg-accent px-4 font-medium text-white hover:bg-accent-strong"
+        >
+          Print prescription
+        </Link>
+        <NextPatient visit={workup.visit} />
+      </>
     );
   }
   if (workup.visit.stage === 'OPTOM') {

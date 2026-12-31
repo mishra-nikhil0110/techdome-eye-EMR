@@ -6,19 +6,27 @@ import { useState } from 'react';
 import { ErrorNotice } from '@/components/error-notice';
 import { PatientFinder } from '@/features/front-office/patient-finder';
 import { formatDate, fullName } from '@/lib/format';
-import { usePatientVisits } from './billing-api';
+import { usePatientVisits } from './patient-visits-api';
 
-export function BillingFinder() {
+interface VisitFinderProps {
+  readonly basePath: string;
+}
+
+export function VisitFinder({ basePath }: VisitFinderProps) {
   const [patient, setPatient] = useState<Patient>();
   return (
     <div className="space-y-4">
       <PatientFinder emptyText="No patient found." onChoose={setPatient} />
-      {patient && <PatientVisits key={patient.id} patient={patient} />}
+      {patient && <PatientVisits key={patient.id} patient={patient} basePath={basePath} />}
     </div>
   );
 }
 
-function PatientVisits({ patient }: Readonly<{ patient: Patient }>) {
+interface PatientVisitsProps extends VisitFinderProps {
+  readonly patient: Patient;
+}
+
+function PatientVisits({ patient, basePath }: PatientVisitsProps) {
   const visits = usePatientVisits(patient.id);
   return (
     <section className="rounded-lg bg-accent-soft p-4">
@@ -31,7 +39,7 @@ function PatientVisits({ patient }: Readonly<{ patient: Patient }>) {
         {visits.data?.map((visit) => (
           <li key={visit.id}>
             <Link
-              href={`/billing/${visit.id}`}
+              href={`${basePath}/${visit.id}`}
               className="inline-flex min-h-9 items-center font-medium text-accent underline"
             >
               {formatDate(visit.visitDate)}, {visit.doctorName}

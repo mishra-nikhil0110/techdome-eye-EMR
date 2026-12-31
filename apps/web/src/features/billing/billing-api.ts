@@ -1,10 +1,4 @@
-import {
-  billSchema,
-  pullResultSchema,
-  receiptSchema,
-  visitBillingSchema,
-  visitListSchema,
-} from '@eye-emr/shared';
+import { billSchema, pullResultSchema, receiptSchema, visitBillingSchema } from '@eye-emr/shared';
 import type { Bill, CreateReceiptInput, UpdateBillInput } from '@eye-emr/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { requestJson, requestVoid } from '@/lib/api-client';
@@ -25,13 +19,6 @@ export const useBill = (id: string) =>
   useQuery({
     queryKey: ['bill', id],
     queryFn: ({ signal }) => requestJson(billPath(id), billSchema, { signal }),
-  });
-
-export const usePatientVisits = (patientId: string) =>
-  useQuery({
-    queryKey: ['patient-visits', patientId],
-    queryFn: ({ signal }) =>
-      requestJson(`/patients/${encodeURIComponent(patientId)}/visits`, visitListSchema, { signal }),
   });
 
 export function useCreateReceipt() {

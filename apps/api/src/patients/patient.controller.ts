@@ -25,7 +25,7 @@ export class PatientController {
     return this.patientService.register(input, user.id);
   }
 
-  @Roles('FRONT_OFFICE', 'BILLING', 'COUNSELOR')
+  @Roles('FRONT_OFFICE', 'DOCTOR', 'BILLING', 'COUNSELOR')
   @Post('search')
   @HttpCode(200)
   search(

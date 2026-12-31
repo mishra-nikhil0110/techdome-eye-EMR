@@ -30,7 +30,7 @@ export class VisitController {
     return this.visitService.create(input, user.id);
   }
 
-  @Roles('BILLING')
+  @Roles('DOCTOR', 'BILLING')
   @Get('patients/:id/visits')
   listByPatient(@Param('id', new ZodValidationPipe(z.uuid())) id: string): Promise<Visit[]> {
     return this.visitService.listByPatient(id);
@@ -39,6 +39,6 @@ export class VisitController {
   @Roles(...ROLES)
   @Get('queue')
   getQueue(): Promise<Queue> {
-    return this.queueService.getToday();
+    return this.queueService.get();
   }
 }

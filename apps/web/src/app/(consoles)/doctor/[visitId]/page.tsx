@@ -5,5 +5,6 @@ interface DoctorVisitPageProps {
 }
 
 export default async function DoctorVisitPage({ params }: DoctorVisitPageProps) {
-  return <DoctorConsole visitId={(await params).visitId} />;
+  const { visitId } = await params;
+  return <DoctorConsole key={visitId} visitId={visitId} />;
 }

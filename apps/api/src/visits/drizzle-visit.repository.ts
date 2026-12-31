@@ -1,12 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { Overview, QueueEntry, Visit } from '@eye-emr/shared';
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, lt, ne, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { DatabaseContext } from '../database/database-context';
 import { patients, users, visits, visitStageEvents } from '../database/schema';
 import type {
   LockedVisit,
   NewVisit,
+  QueuePeriod,
   ReviewPlan,
   StageChange,
   VisitCreation,
@@ -124,8 +125,9 @@ export class DrizzleVisitRepository implements VisitRepository {
     return events.map((event) => ({ ...event, enteredAt: event.enteredAt.toISOString() }));
   }
 
-  async listQueue(visitDate: string): Promise<QueueEntry[]> {
+  async listQueue(period: QueuePeriod): Promise<QueueEntry[]> {
     const { executor } = this.database;
+    const isQueued = queuedIn(period);
     const latest = executor
       .select({
         visitId: visitStageEvents.visitId,
@@ -135,7 +137,7 @@ export class DrizzleVisitRepository implements VisitRepository {
       })
       .from(visitStageEvents)
       .innerJoin(visits, eq(visits.id, visitStageEvents.visitId))
-      .where(eq(visits.visitDate, visitDate))
+      .where(isQueued)
       .groupBy(visitStageEvents.visitId)
       .as('latest');
     const rows = await executor
@@ -144,6 +146,7 @@ export class DrizzleVisitRepository implements VisitRepository {
         patientName: sql<string>`${patients.firstName} || ' ' || ${patients.lastName}`,
         uhid: patients.uhid,
         doctorName: users.displayName,
+        visitDate: visits.visitDate,
         stage: visits.stage,
         stageEnteredAt: latest.enteredAt,
       })
@@ -151,7 +154,7 @@ export class DrizzleVisitRepository implements VisitRepository {
       .innerJoin(patients, eq(patients.id, visits.patientId))
       .innerJoin(users, eq(users.id, visits.doctorId))
       .innerJoin(latest, eq(latest.visitId, visits.id))
-      .where(eq(visits.visitDate, visitDate))
+      .where(isQueued)
       .orderBy(asc(latest.enteredAt));
     return rows.map((row) => ({ ...row, stageEnteredAt: row.stageEnteredAt.toISOString() }));
   }
@@ -183,6 +186,16 @@ export class DrizzleVisitRepository implements VisitRepository {
     return rows.map((row) => ({ ...row, signedAt: row.signedAt?.toISOString() ?? null }));
   }
 }
+
+const queuedIn = ({ today, unfinishedSince }: QueuePeriod): SQL | undefined =>
+  or(
+    eq(visits.visitDate, today),
+    and(
+      gte(visits.visitDate, unfinishedSince),
+      lt(visits.visitDate, today),
+      ne(visits.stage, 'DONE'),
+    ),
+  );
 
 interface OutcomeRow {
   readonly value: number | null;

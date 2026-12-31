@@ -5,7 +5,8 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ErrorNotice } from '@/components/error-notice';
-import { formatWait, minutesBetween } from '@/lib/format';
+import { formatTime, formatWait, minutesBetween } from '@/lib/format';
+import { CarriedOver } from './carried-over';
 import { fetchQueue } from './queue-api';
 
 const REFRESH_MS = 5_000;
@@ -46,6 +47,11 @@ export function Worklist({ title, basePath, groups, intro, children }: WorklistP
   );
 }
 
+const describeTiming = ({ stage, stageEnteredAt }: QueueEntry, asOf: string): string =>
+  stage === 'DONE'
+    ? `Finished ${formatTime(stageEnteredAt)}`
+    : formatWait(minutesBetween(stageEnteredAt, asOf));
+
 interface PatientLinksProps {
   readonly entries: readonly QueueEntry[];
   readonly asOf: string;
@@ -68,9 +74,10 @@ function PatientLinks({ entries, asOf, basePath, emptyText }: PatientLinksProps)
             <span>
               <span className="font-medium">{entry.patientName}</span>{' '}
               <span className="text-sm text-muted">{entry.uhid}</span>
+              <CarriedOver entry={entry} asOf={asOf} />
             </span>
             <span className="text-muted">{entry.doctorName}</span>
-            <span>{formatWait(minutesBetween(entry.stageEnteredAt, asOf))}</span>
+            <span>{describeTiming(entry, asOf)}</span>
           </Link>
         </li>
       ))}

@@ -66,6 +66,7 @@ export const queueSchema = z.object({
       patientName: z.string(),
       uhid: z.string(),
       doctorName: z.string(),
+      visitDate: z.iso.date(),
       stage: z.enum(QUEUE_STAGES),
       stageEnteredAt: instant,
     }),

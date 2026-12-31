@@ -8,6 +8,7 @@ import { ErrorNotice } from '@/components/error-notice';
 import { formatTime, formatWait, minutesBetween } from '@/lib/format';
 import { SESSION_KEY, fetchSession } from '@/features/session/session-api';
 import { visitPathFor } from '@/features/shell/navigation';
+import { CarriedOver } from './carried-over';
 import { fetchQueue } from './queue-api';
 import { STAGE_LABELS } from './stages';
 
@@ -80,6 +81,7 @@ function QueueCard({ entry, asOf }: Readonly<{ entry: QueueEntry; asOf: string }
       <span className="block font-medium">{entry.patientName}</span>
       <span className="block text-sm text-muted">{entry.uhid}</span>
       <span className="block text-sm text-muted">{entry.doctorName}</span>
+      <CarriedOver entry={entry} asOf={asOf} />
       <span className="mt-1 block text-sm">
         {isDone ? `Finished ${formatTime(entry.stageEnteredAt)}` : `Waiting ${wait}`}
       </span>

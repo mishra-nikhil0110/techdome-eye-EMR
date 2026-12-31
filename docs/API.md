@@ -46,7 +46,7 @@ Every error has the same shape. `fields` appears only when specific fields are w
 | `POST /patients`           | Front office                     | Register a patient                |
 | `POST /patients/search`    | Front office, billing, counselor | Find patients                     |
 | `POST /visits`             | Front office                     | Start today's visit               |
-| `GET /queue`               | Any signed-in role               | Today's visits by stage           |
+| `GET /queue`               | Any signed-in role               | Today's and unfinished visits     |
 | `GET /visits/:id/overview` | Any signed-in role               | One visit's journey and allergies |
 
 Optometry, added in step 4:
@@ -107,7 +107,7 @@ Billing, added in step 7:
 | Method and path                  | Roles                 | Purpose                                            |
 | -------------------------------- | --------------------- | -------------------------------------------------- |
 | `POST /receipts`                 | Billing, front office | Take an advance, numbered `AR/26-27/0001`          |
-| `GET /patients/:id/visits`       | Billing               | The patient's last 10 visits                       |
+| `GET /patients/:id/visits`       | Doctor, billing       | The patient's last 10 visits                       |
 | `GET /visits/:id/billing`        | Billing               | Patient, receipts, bills and what is still to bill |
 | `POST /bills`                    | Billing               | Start a draft bill for a visit                     |
 | `GET /bills/:id`                 | Billing               | One bill with lines, payments and totals           |
@@ -183,7 +183,7 @@ Returns `{ "visit": { "id", "patientId", "doctorName", "visitDate", "stage", "si
 
 ### `GET /queue`
 
-Returns `{ "asOf", "entries": [{ "visitId", "patientName", "uhid", "doctorName", "stage", "stageEnteredAt" }] }`, longest wait first. The board refreshes every 5 seconds.
+Returns `{ "asOf", "entries": [{ "visitId", "patientName", "uhid", "doctorName", "visitDate", "stage", "stageEnteredAt" }] }`, longest wait first. It holds today's visits plus unfinished visits from the last 30 days. The board refreshes every 5 seconds.
 
 ### `GET /visits/:id/overview`
 
